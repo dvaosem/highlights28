@@ -494,6 +494,10 @@ function addMark(){
   saveMarks();S.lastMark=m.id;renderMarks(true);renderTicks();showQuick();
   if(navigator.vibrate)navigator.vibrate(30);
   flashMsg(t('marked',fmt(m.t)));
+  // okamžité zrušenie pri omyle (funguje aj v landscape, kde nie je zoznam)
+  toast(t('marked',fmt(m.t)),'ok',{label:t('undo'),fn:()=>{
+    S.marks=S.marks.filter(x=>x.id!==m.id);saveMarks();renderMarks();renderTicks();$('#quick').hidden=true;
+  }});
 }
 function showQuick(){
   const q=$('#quick');q.innerHTML='';
@@ -502,6 +506,9 @@ function showQuick(){
     b.onclick=()=>{const m=S.marks.find(x=>x.id===S.lastMark);if(m){m.name=name;saveMarks();renderMarks()}q.hidden=true};
     q.appendChild(b);
   });
+  const x=document.createElement('button');x.className='chip';x.textContent='✕ '+t('del');x.setAttribute('aria-label',t('del'));
+  x.onclick=()=>{const m=S.marks.find(y=>y.id===S.lastMark);if(m){S.marks=S.marks.filter(y=>y.id!==m.id);saveMarks();renderMarks();renderTicks()}q.hidden=true};
+  q.appendChild(x);
   q.hidden=false;clearTimeout(quickTimer);quickTimer=setTimeout(()=>{q.hidden=true},8000);
 }
 function renderTicks(){
