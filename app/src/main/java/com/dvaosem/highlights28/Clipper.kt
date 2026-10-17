@@ -199,4 +199,33 @@ object Clipper {
             }
         }
     }
+
+    /** Skopíruje hotový súbor do Movies/Highlights28 (MediaStore). */
+    fun publish(ctx: Context, file: java.io.File, outName: String) {
+        val resolver = ctx.contentResolver
+        val values = ContentValues().apply {
+            put(MediaStore.Video.Media.DISPLAY_NAME, "$outName.mp4")
+            put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+            put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/" + FOLDER)
+            put(MediaStore.Video.Media.IS_PENDING, 1)
+        }
+        val uri = resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)
+            ?: throw IllegalStateException("cannot create output")
+        var ok = false
+        try {
+            resolver.openOutputStream(uri)?.use { out ->
+                file.inputStream().use { it.copyTo(out) }
+            } ?: throw IllegalStateException("cannot open output")
+            ok = true
+        } finally {
+            if (ok) {
+                resolver.update(uri, ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }, null, null)
+            } else {
+                try {
+                    resolver.delete(uri, null, null)
+                } catch (_: Exception) {
+                }
+            }
+        }
+    }
 }
