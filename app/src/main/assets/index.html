@@ -40,17 +40,30 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-t
 .stage{padding:8px 12px 0}
 .ctrl{margin:8px 12px 0}
 .side{overflow:auto;padding:8px 12px 12px;-webkit-overflow-scrolling:touch}
+#bSpeed{display:none;min-width:56px}
 @media (orientation:landscape) and (max-height:520px){
-  header{padding:4px 12px}
-  .vname{display:none}
-  main{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
-  .stage{padding:8px 0 8px 12px;min-height:0}
-  .vwrap{max-height:none!important;height:100%;aspect-ratio:auto!important}
-  .right{display:block;overflow:auto;padding:8px 12px;min-height:0;-webkit-overflow-scrolling:touch}
-  .ctrl{margin:0 0 8px}
-  .side{overflow:visible;padding:0}
-  .foot{padding:4px 12px}
-  #bExport{min-height:44px}
+  html,body{background:#000}
+  body{padding:0}
+  header,.foot,.side,.quick{display:none!important}
+  main{display:block;position:fixed;inset:0}
+  .right{display:contents}
+  .stage{position:fixed;inset:0;padding:0}
+  .vwrap{max-height:none!important;height:100%!important;width:100%;aspect-ratio:auto!important;border-radius:0;margin:0}
+  .ctrl{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));
+    bottom:max(8px,env(safe-area-inset-bottom));margin:0;z-index:5;
+    display:grid;grid-template-columns:auto 1fr auto auto auto;
+    grid-template-areas:"seek seek seek seek seek" "time . play mark speed";
+    align-items:center;gap:2px 8px;padding:4px 10px 6px}
+  .seek{grid-area:seek;height:28px}
+  .seek input{height:28px}
+  .row.between{display:contents}
+  #time{grid-area:time}
+  #rates,#bBigM,#bSmM,#bSmP,#bBigP{display:none}
+  .transport{display:contents}
+  #bPlay{grid-area:play;flex:none;min-width:56px}
+  #bMark{grid-area:mark;width:auto;min-height:44px;padding:0 18px;font-size:14px;box-shadow:none}
+  #bSpeed{grid-area:speed;display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+  #toasts{bottom:96px}
 }
 
 /* video */
@@ -169,6 +182,7 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
       <div class="row between">
         <span class="time" id="time">0:00 / 0:00</span>
         <div class="rates" id="rates"></div>
+        <button class="chip" id="bSpeed" aria-label="Speed">1×</button>
       </div>
       <div class="transport">
         <button class="ibtn" id="bBigM" aria-label="-big"></button>
@@ -381,10 +395,21 @@ seek.addEventListener('input',()=>{S.seeking=true;const d=v.duration||0;if(d){S.
 seek.addEventListener('change',()=>{S.seeking=false});
 
 // dvojklik/dvojtap na okraje videa = posun, jednoduchý tap = play/pause
+const LAND=window.matchMedia('(orientation:landscape) and (max-height:520px)');
+let flashTimer=null;
+function flashMsg(txt){const f=$('#flash');f.textContent=txt;f.classList.add('on');clearTimeout(flashTimer);flashTimer=setTimeout(()=>f.classList.remove('on'),900)}
 let lastTap=0,tapTimer=null;
 $('#vwrap').addEventListener('click',e=>{
   if(e.target.closest('button'))return;
   const now=Date.now(),r=$('#vwrap').getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
+  if(LAND.matches){
+    // landscape: jeden klik vľavo = späť, vpravo = vpred, v strede play/pauza
+    if(!S.video)return;
+    if(x<.33){seekBy(-S.set.small);flashMsg('−'+S.set.small+' s')}
+    else if(x>.67){seekBy(S.set.small);flashMsg('+'+S.set.small+' s')}
+    else togglePlay();
+    return;
+  }
   if(now-lastTap<300){
     clearTimeout(tapTimer);lastTap=0;
     if(x<.4)seekBy(-S.set.small);else if(x>.6)seekBy(S.set.small);
@@ -393,16 +418,22 @@ $('#vwrap').addEventListener('click',e=>{
   }
 });
 
-/* rate chips */
+/* rate chips + tlačidlo rýchlosti (landscape) */
 const RATES=[1,1.5,2,4];
+function setRate(r){
+  S.rate=r;v.playbackRate=r;
+  [...$('#rates').children].forEach(c=>c.classList.toggle('on',+c.dataset.r===r));
+  $('#bSpeed').textContent=r+'×';
+}
 (function(){
   const box=$('#rates');
   RATES.forEach(r=>{
-    const b=document.createElement('button');b.className='chip'+(r===1?' on':'');
+    const b=document.createElement('button');b.className='chip'+(r===1?' on':'');b.dataset.r=r;
     b.textContent=r+'×';b.setAttribute('aria-label','Speed '+r+'x');
-    b.onclick=()=>{S.rate=r;v.playbackRate=r;[...box.children].forEach(c=>c.classList.toggle('on',c===b))};
+    b.onclick=()=>setRate(r);
     box.appendChild(b);
   });
+  $('#bSpeed').onclick=()=>setRate(RATES[(RATES.indexOf(S.rate)+1)%RATES.length]);
   v.addEventListener('loadedmetadata',()=>{v.playbackRate=S.rate});
 })();
 
@@ -422,7 +453,7 @@ function addMark(){
   S.marks.push(m);S.marks.sort((a,b)=>a.t-b.t);
   saveMarks();S.lastMark=m.id;renderMarks(true);renderTicks();showQuick();
   if(navigator.vibrate)navigator.vibrate(30);
-  const f=$('#flash');f.textContent=t('marked',fmt(m.t));f.classList.add('on');setTimeout(()=>f.classList.remove('on'),900);
+  flashMsg(t('marked',fmt(m.t)));
 }
 function showQuick(){
   const q=$('#quick');q.innerHTML='';
@@ -615,8 +646,11 @@ $('#btnOpen').onclick=openVideo;$('#btnOpen2').onclick=openVideo;
 $('#btnLang').onclick=()=>{S.lang=S.lang==='sk'?'en':'sk';ls.set('h28:lang',S.lang);applyLang()};
 window.onVolumeKey=k=>{if(!S.set.vol)return;if(k==='up')addMark();else seekBy(-S.set.big)};
 
+function syncImmersive(){if(AB&&AB.setImmersive)try{AB.setImmersive(LAND.matches)}catch(e){}}
+LAND.addEventListener('change',syncImmersive);
+
 /* ---------- init ---------- */
-applyLang();updatePlay();setHasVideo(false);
+applyLang();updatePlay();setHasVideo(false);syncImmersive();
 if(AB){
   try{
     AB.setVolumeKeys(S.set.vol);

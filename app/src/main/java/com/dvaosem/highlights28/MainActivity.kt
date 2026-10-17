@@ -19,6 +19,9 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import org.json.JSONObject
 import java.io.File
 import java.util.Collections
@@ -203,6 +206,17 @@ class MainActivity : Activity() {
                 info(uri)
             } catch (_: Exception) {
                 ""
+            }
+        }
+
+        /** Celá obrazovka (skryté systémové lišty) v landscape. */
+        @JavascriptInterface
+        fun setImmersive(on: Boolean) {
+            runOnUiThread {
+                val c = WindowCompat.getInsetsController(window, web)
+                c.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                if (on) c.hide(WindowInsetsCompat.Type.systemBars())
+                else c.show(WindowInsetsCompat.Type.systemBars())
             }
         }
 
