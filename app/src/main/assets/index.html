@@ -205,7 +205,6 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
   <div class="modes" id="modes">
     <button class="chip" id="mSep" data-i="modeSep"></button>
     <button class="chip" id="mOne" data-i="modeOne"></button>
-    <button class="chip" id="mFade" data-i="fade"></button>
   </div>
   <button class="btn-main" id="bExport" style="width:100%"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg><span id="bExportTxt"></span></button>
 </div>
@@ -245,7 +244,7 @@ sk:{noVideo:'Otvor video zo zariadenia (mp4). Nič sa nenahráva.',open:'Otvori�
  hintBefore:'Pri každej značke môžeš sekundy pred/po zmeniť zvlášť. Nové nastavenie platí pre ďalšie značky.',
  copyFfmpeg:'Kopírovať ffmpeg príkazy',checkUpd:'Skontrolovať aktualizáciu',close:'Zavrieť',
  emptyList:'Zatiaľ žiadne značky. Pri sledovaní stlač ZNAČKA.',namePh:'Názov (voliteľné)',secBefore:'pred',secAfter:'po',
- export:'Exportovať',exportN:'Exportovať ({0})',exportOne:'Exportovať 1 video ({0})',modeSep:'Samostatné',modeOne:'Jedno video',fade:'Prechod',expNote:'Hotovo bez prechodov (rýchly režim): {0}',marked:'Značka {0}',noVideoToast:'Najprv otvor video.',onlyApp:'Export funguje len v Android appke.',
+ export:'Exportovať',exportN:'Exportovať ({0})',exportOne:'Exportovať 1 video ({0})',modeSep:'Samostatné klipy',modeOne:'Jedno video',marked:'Značka {0}',noVideoToast:'Najprv otvor video.',onlyApp:'Export funguje len v Android appke.',
  noneSel:'Vyber aspoň jednu značku.',exportFail:'Export sa nespustil: {0}',busy:'Export už beží.',deleted:'Značka zmazaná',undo:'Späť',
  expRun:'Export {0}/{1} · {2} · {3} %',expDone:'Hotovo: {0} klipov → {1}',expDoneF:'Hotovo: {0} OK, {1} zlyhalo → {2}',expErr:'Export zlyhal: {0}',
  videoErr:'Video sa nedá prehrať ({0}).',loading:'Načítavam video…',copied:'Skopírované ({0} príkazov)',copyFail:'Kopírovanie zlyhalo.',
@@ -260,7 +259,7 @@ en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Op
  hintBefore:'You can change seconds before/after per mark. New values apply to future marks.',
  copyFfmpeg:'Copy ffmpeg commands',checkUpd:'Check for update',close:'Close',
  emptyList:'No marks yet. Press MARK while watching.',namePh:'Name (optional)',secBefore:'before',secAfter:'after',
- export:'Export',exportN:'Export ({0})',exportOne:'Export 1 video ({0})',modeSep:'Separate',modeOne:'One video',fade:'Fade',expNote:'Done without transitions (fast mode): {0}',marked:'Mark {0}',noVideoToast:'Open a video first.',onlyApp:'Export works only in the Android app.',
+ export:'Export',exportN:'Export ({0})',exportOne:'Export 1 video ({0})',modeSep:'Separate clips',modeOne:'One video',marked:'Mark {0}',noVideoToast:'Open a video first.',onlyApp:'Export works only in the Android app.',
  noneSel:'Select at least one mark.',exportFail:'Export did not start: {0}',busy:'Export is already running.',deleted:'Mark deleted',undo:'Undo',
  expRun:'Export {0}/{1} · {2} · {3}%',expDone:'Done: {0} clips → {1}',expDoneF:'Done: {0} OK, {1} failed → {2}',expErr:'Export failed: {0}',
  videoErr:'Cannot play this video ({0}).',loading:'Loading video…',copied:'Copied ({0} commands)',copyFail:'Copy failed.',
@@ -270,7 +269,7 @@ en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Op
  q:['Goal','Chance','Save','Foul'],preview:'Play clip',del:'Delete',jump:'Jump to mark',sel:'Select',
  helpMark:'Mark at {0}'}
 };
-const DEF={before:15,after:15,small:5,big:10,vol:true,merge:false,prefix:'zapas',mode:'separate',fade:true};
+const DEF={before:15,after:15,small:5,big:10,vol:true,merge:false,prefix:'zapas',mode:'separate'};
 
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s);
@@ -526,7 +525,6 @@ function renderExport(){
   const n=selected().length,running=S.exp&&S.exp.state==='running';
   $('#bExportTxt').textContent=!n?t('export'):(S.set.mode==='single'?t('exportOne',n):t('exportN',n));
   $('#mSep').classList.toggle('on',S.set.mode!=='single');$('#mOne').classList.toggle('on',S.set.mode==='single');
-  $('#mFade').style.display=S.set.mode==='single'?'':'none';$('#mFade').classList.toggle('on',S.set.fade!==false);
   $('#bExport').disabled=!!running;
   const box=$('#exp');
   if(S.exp&&(S.exp.state==='running')){
@@ -544,20 +542,18 @@ function doExport(){
   // v režime jedného videa sa prekrývajúce sa úseky vždy zlúčia (inak by sa dej opakoval)
   const clips=buildClips(sel,single);
   const name=single?`${S.set.prefix||'zapas'}_highlights_${sel.length}x`:'';
-  const r=AB.startExport(JSON.stringify({src:S.video.uri,mode:single?'single':'separate',fade:single&&S.set.fade!==false,name,clips}));
+  const r=AB.startExport(JSON.stringify({src:S.video.uri,mode:single?'single':'separate',name,clips}));
   if(r!=='ok')return toast(t('exportFail',r),'err');
   S.exp={state:'running',i:1,n:single?1:clips.length,name:single?name:clips[0].name,pct:0};renderExport();
 }
 $('#bExport').onclick=doExport;
 function setMode(m){S.set.mode=m;ls.set('h28:set',S.set);renderExport()}
-$('#mFade').onclick=()=>{S.set.fade=S.set.fade===false;ls.set('h28:set',S.set);renderExport()};
 $('#mSep').onclick=()=>setMode('separate');$('#mOne').onclick=()=>setMode('single');
 window.onExportProgress=s=>{
   const prev=S.exp&&S.exp.state;S.exp=s;renderExport();
   if(prev!=='running')return;
   if(s.state==='done'){
     toast(s.failed?t('expDoneF',s.ok,s.failed,s.folder):t('expDone',s.ok,s.folder),s.failed?'warn':'ok');
-    if(s.error&&!s.failed)toast(t('expNote',s.error),'warn');
   }else if(s.state==='error'){toast(t('expErr',s.error||'?'),'err')}
 };
 document.addEventListener('visibilitychange',()=>{

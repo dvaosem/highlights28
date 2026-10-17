@@ -7,7 +7,6 @@ import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.net.Uri
-import java.io.File
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
@@ -58,7 +57,6 @@ class ExportService : Service() {
         var ok = 0
         var failed = 0
         var lastError = ""
-        var note = ""
         var n = 0
         try {
             val root = JSONObject(json)
@@ -74,38 +72,19 @@ class ExportService : Service() {
                     c.getLong("startMs") to c.getLong("endMs")
                 }
                 var lastPct = -1
-                val onPct = { pct: Int ->
-                    if (pct != lastPct && (pct == 100 || pct % 5 == 0)) {
-                        lastPct = pct
-                        emit(state("running", 1, 1, name, pct, ok, failed, ""))
-                    }
-                }
                 emit(state("running", 1, 1, name, 0, ok, failed, ""))
-                var done = false
-                if (root.optBoolean("fade", false)) {
-                    // prechody = prekódovanie; ak zlyhá, spadneme na rýchle bezstratné spojenie
-                    val tmp = File.createTempFile("h28_", ".mp4", cacheDir)
-                    try {
-                        FadeExporter.export(this, src, ranges, tmp, onPct)
-                        Clipper.publish(this, tmp, name)
-                        done = true
-                    } catch (e: Exception) {
-                        note = "fade: " + (e.message ?: e.javaClass.simpleName)
-                        lastPct = -1
-                    } finally {
-                        tmp.delete()
+                try {
+                    Clipper.cutMany(this, src, ranges, name) { pct ->
+                        if (pct != lastPct && (pct == 100 || pct % 5 == 0)) {
+                            lastPct = pct
+                            emit(state("running", 1, 1, name, pct, ok, failed, ""))
+                        }
                     }
+                    ok++
+                } catch (e: Exception) {
+                    failed++
+                    lastError = e.message ?: e.javaClass.simpleName
                 }
-                if (!done) {
-                    try {
-                        Clipper.cutMany(this, src, ranges, name, onPct)
-                        done = true
-                    } catch (e: Exception) {
-                        failed++
-                        lastError = e.message ?: e.javaClass.simpleName
-                    }
-                }
-                if (done) ok++
             } else {
                 n = clips.length()
                 for (i in 0 until n) {
@@ -129,7 +108,7 @@ class ExportService : Service() {
                     }
                 }
             }
-            emit(state(if (ok > 0 || n == 0) "done" else "error", n, n, "", 100, ok, failed, if (lastError.isNotEmpty()) lastError else note))
+            emit(state(if (ok > 0 || n == 0) "done" else "error", n, n, "", 100, ok, failed, lastError))
         } catch (e: Exception) {
             emit(state("error", n, n, "", 0, ok, failed, e.message ?: e.javaClass.simpleName))
         } finally {
