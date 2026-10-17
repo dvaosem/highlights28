@@ -49,21 +49,25 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-t
   .right{display:contents}
   .stage{position:fixed;inset:0;padding:0}
   .vwrap{max-height:none!important;height:100%!important;width:100%;aspect-ratio:auto!important;border-radius:0;margin:0}
-  .ctrl{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));
-    bottom:max(8px,env(safe-area-inset-bottom));margin:0;z-index:5;
-    display:grid;grid-template-columns:auto 1fr auto auto auto;
-    grid-template-areas:"seek seek seek seek seek" "time . play mark speed";
-    align-items:center;gap:2px 8px;padding:4px 10px 6px}
-  .seek{grid-area:seek;height:28px}
-  .seek input{height:28px}
+  /* jeden tenký riadok úplne dole: play | čas | slider | rýchlosť | značka */
+  .ctrl{position:fixed;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));
+    bottom:max(3px,env(safe-area-inset-bottom));margin:0;z-index:5;
+    display:grid;grid-template-columns:auto auto 1fr auto auto;grid-template-areas:"play time seek speed mark";
+    align-items:center;gap:6px;padding:2px 6px;border-radius:14px;background:rgba(39,38,35,.5)}
+  .seek{grid-area:seek;height:30px}
+  .seek input{height:30px}
+  .seek input::-webkit-slider-thumb{width:16px;height:16px;margin-top:-5px;box-shadow:0 0 0 3px rgba(232,230,220,.18)}
+  .tick{top:6px;height:18px}
   .row.between{display:contents}
-  #time{grid-area:time}
+  #time{grid-area:time;font-size:11px}
   #rates,#bBigM,#bSmM,#bSmP,#bBigP{display:none}
   .transport{display:contents}
-  #bPlay{grid-area:play;flex:none;min-width:56px}
-  #bMark{grid-area:mark;width:auto;min-height:44px;padding:0 18px;font-size:14px;box-shadow:none}
-  #bSpeed{grid-area:speed;display:inline-flex;align-items:center;justify-content:center;min-height:44px}
-  #toasts{bottom:96px}
+  .ctrl .ibtn{height:36px;min-width:40px;padding:0 8px}
+  #bPlay{grid-area:play}
+  #bMark{grid-area:mark;width:auto;min-height:36px;height:36px;padding:0 12px;font-size:12px;box-shadow:none;border-radius:12px}
+  #bMark svg{width:16px;height:16px}
+  #bSpeed{grid-area:speed;display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:46px;font-size:11px}
+  #toasts{bottom:56px}
 }
 
 /* video */
@@ -134,6 +138,25 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 .toast{pointer-events:auto;display:flex;align-items:center;gap:10px;background:rgba(39,38,35,.94);backdrop-filter:blur(12px);border:1px solid var(--line);border-left:4px solid var(--mut);border-radius:12px;padding:8px 12px;max-width:100%}
 .toast.ok{border-left-color:var(--grn)}.toast.warn{border-left-color:var(--amb)}.toast.err{border-left-color:var(--red)}
 .toast button{color:var(--acc);font-weight:700;min-height:36px;padding:0 6px}
+
+/* export window */
+.panel.full{height:100%;max-height:100%;border-radius:0;display:flex;flex-direction:column;padding:0;background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;border-top:0}
+.xhead{display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
+.xhead h3{margin:0}
+.xmodes{display:flex;gap:6px;padding:0 14px 8px}
+.xmodes .chip{flex:1;min-height:40px}
+.xbody{flex:1;min-height:0;overflow:auto;padding:0 14px;-webkit-overflow-scrolling:touch}
+.xrow{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px}
+.xrow label{font-size:12px;color:var(--mut)}
+.xtop{display:flex;align-items:center;gap:8px}
+.xtop .idx{color:var(--mut);font-size:12px}
+.xtop .rg{font-weight:700;color:var(--acc)}
+.xtop .du{color:var(--mut);font-size:12px;margin-right:auto}
+.xrow input.nm{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;margin-top:6px}
+.xrow input.nm::placeholder{color:#6f6d66}
+.xpv{font-size:11px;color:var(--mut);margin-top:4px;word-break:break-all}
+.xfoot{padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.xfoot .hint{margin:0 0 8px;text-align:center}
 
 /* settings sheet */
 .sheet{position:fixed;inset:0;z-index:40;display:none;background:rgba(0,0,0,.6)}
@@ -216,10 +239,6 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
     <div id="expTxt"></div>
     <div class="bar"><i id="expBar"></i></div>
   </div>
-  <div class="modes" id="modes">
-    <button class="chip" id="mSep" data-i="modeSep"></button>
-    <button class="chip" id="mOne" data-i="modeOne"></button>
-  </div>
   <button class="btn-main" id="bExport" style="width:100%"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg><span id="bExportTxt"></span></button>
 </div>
 
@@ -244,6 +263,27 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
   </div>
 </div>
 
+<div class="sheet" id="xsheet">
+  <div class="panel full" role="dialog" aria-modal="true">
+    <div class="xhead">
+      <h3 data-i="export"></h3>
+      <button class="ibtn" id="xClose" data-ia="close" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="xmodes">
+      <button class="chip" id="xSep" data-i="modeSep"></button>
+      <button class="chip" id="xOne" data-i="modeOne"></button>
+    </div>
+    <div class="xbody">
+      <div class="xrow" id="xnameWrap"><label for="xname" data-i="xVideoName"></label><input class="nm" id="xname" type="text" maxlength="60"></div>
+      <div id="xlist"></div>
+    </div>
+    <div class="xfoot">
+      <div class="hint" id="xtotal"></div>
+      <button class="btn-main" id="xGo" style="width:100%"></button>
+    </div>
+  </div>
+</div>
+
 <input type="file" id="file" accept="video/*" hidden>
 
 <script>
@@ -258,7 +298,7 @@ sk:{noVideo:'Otvor video zo zariadenia (mp4). Nič sa nenahráva.',open:'Otvori�
  hintBefore:'Pri každej značke môžeš sekundy pred/po zmeniť zvlášť. Nové nastavenie platí pre ďalšie značky.',
  copyFfmpeg:'Kopírovať ffmpeg príkazy',checkUpd:'Skontrolovať aktualizáciu',close:'Zavrieť',
  emptyList:'Zatiaľ žiadne značky. Pri sledovaní stlač ZNAČKA.',namePh:'Názov (voliteľné)',secBefore:'pred',secAfter:'po',
- export:'Exportovať',exportN:'Exportovať ({0})',exportOne:'Exportovať 1 video ({0})',modeSep:'Samostatné klipy',modeOne:'Jedno video',marked:'Značka {0}',noVideoToast:'Najprv otvor video.',onlyApp:'Export funguje len v Android appke.',
+ export:'Exportovať',exportN:'Exportovať ({0})',exportOne:'Exportovať 1 video ({0})',modeSep:'Samostatné klipy',modeOne:'Jedno video',xVideoName:'Názov videa',xName:'Názov klipu (voliteľné)',xTotal:'Klipov: {0} · spolu {1}',remove:'Odstrániť z exportu',marked:'Značka {0}',noVideoToast:'Najprv otvor video.',onlyApp:'Export funguje len v Android appke.',
  noneSel:'Vyber aspoň jednu značku.',exportFail:'Export sa nespustil: {0}',busy:'Export už beží.',deleted:'Značka zmazaná',undo:'Späť',
  expRun:'Export {0}/{1} · {2} · {3} %',expDone:'Hotovo: {0} klipov → {1}',expDoneF:'Hotovo: {0} OK, {1} zlyhalo → {2}',expErr:'Export zlyhal: {0}',
  videoErr:'Video sa nedá prehrať ({0}).',loading:'Načítavam video…',copied:'Skopírované ({0} príkazov)',copyFail:'Kopírovanie zlyhalo.',
@@ -273,7 +313,7 @@ en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Op
  hintBefore:'You can change seconds before/after per mark. New values apply to future marks.',
  copyFfmpeg:'Copy ffmpeg commands',checkUpd:'Check for update',close:'Close',
  emptyList:'No marks yet. Press MARK while watching.',namePh:'Name (optional)',secBefore:'before',secAfter:'after',
- export:'Export',exportN:'Export ({0})',exportOne:'Export 1 video ({0})',modeSep:'Separate clips',modeOne:'One video',marked:'Mark {0}',noVideoToast:'Open a video first.',onlyApp:'Export works only in the Android app.',
+ export:'Export',exportN:'Export ({0})',exportOne:'Export 1 video ({0})',modeSep:'Separate clips',modeOne:'One video',xVideoName:'Video name',xName:'Clip name (optional)',xTotal:'Clips: {0} · total {1}',remove:'Remove from export',marked:'Mark {0}',noVideoToast:'Open a video first.',onlyApp:'Export works only in the Android app.',
  noneSel:'Select at least one mark.',exportFail:'Export did not start: {0}',busy:'Export is already running.',deleted:'Mark deleted',undo:'Undo',
  expRun:'Export {0}/{1} · {2} · {3}%',expDone:'Done: {0} clips → {1}',expDoneF:'Done: {0} OK, {1} failed → {2}',expErr:'Export failed: {0}',
  videoErr:'Cannot play this video ({0}).',loading:'Loading video…',copied:'Copied ({0} commands)',copyFail:'Copy failed.',
@@ -532,30 +572,29 @@ $('#bMark').onclick=addMark;
 function slug(s){return (s||'').replace(/[^\p{L}\p{N}_-]+/gu,'_').replace(/^_+|_+$/g,'').slice(0,40)}
 function buildClips(sel,forceMerge){
   const dur=v.duration||Infinity;
-  let cl=sel.map(m=>({s:Math.max(0,m.t-m.before),e:Math.min(dur,m.t+m.after),t:m.t,names:[m.name]}));
+  let cl=sel.map(m=>({s:Math.max(0,m.t-m.before),e:Math.min(dur,m.t+m.after),t:m.t,ids:[m.id]}));
   cl.sort((a,b)=>a.s-b.s);
   if(S.set.merge||forceMerge){
     const out=[];
     cl.forEach(c=>{
       const l=out[out.length-1];
-      if(l&&c.s<=l.e){l.e=Math.max(l.e,c.e);l.names.push(c.names[0])}else out.push({...c,names:[...c.names]});
+      if(l&&c.s<=l.e){l.e=Math.max(l.e,c.e);l.ids.push(...c.ids)}else out.push({...c,ids:[...c.ids]});
     });
     cl=out;
   }
   return cl.map((c,i)=>{
-    const nm=slug(c.names.find(n=>n&&n.trim())||S.set.prefix||t('clip'))||'klip';
-    const tt=c.t;
+    const names=c.ids.map(id=>{const m=S.marks.find(x=>x.id===id);return m?m.name:''});
+    const nm=slug(names.find(n=>n&&n.trim())||S.set.prefix||t('clip'))||'klip';
     return {
-      name:`${pad2(i+1)}_${nm}_${Math.floor(tt/60)}m${pad2(Math.floor(tt%60))}s`,
-      startMs:Math.round(c.s*1000),endMs:Math.round(c.e*1000)
+      name:`${pad2(i+1)}_${nm}_${Math.floor(c.t/60)}m${pad2(Math.floor(c.t%60))}s`,
+      startMs:Math.round(c.s*1000),endMs:Math.round(c.e*1000),ids:c.ids,s:c.s,e:c.e
     };
   });
 }
 function selected(){return S.marks.filter(m=>m.sel)}
 function renderExport(){
   const n=selected().length,running=S.exp&&S.exp.state==='running';
-  $('#bExportTxt').textContent=!n?t('export'):(S.set.mode==='single'?t('exportOne',n):t('exportN',n));
-  $('#mSep').classList.toggle('on',S.set.mode!=='single');$('#mOne').classList.toggle('on',S.set.mode==='single');
+  $('#bExportTxt').textContent=n?t('exportN',n):t('export');
   $('#bExport').disabled=!!running;
   const box=$('#exp');
   if(S.exp&&(S.exp.state==='running')){
@@ -564,22 +603,77 @@ function renderExport(){
     $('#expBar').style.width=Math.round(((S.exp.i-1)+S.exp.pct/100)/Math.max(1,S.exp.n)*100)+'%';
   }else box.hidden=true;
 }
-function doExport(){
+
+/* okno exportu: názvy, výber, režim */
+const xs=$('#xsheet');
+const singleName=n=>slug(S.xname)||`${S.set.prefix||'zapas'}_highlights_${n}x`;
+function openExport(){
   if(!AB)return toast(t('onlyApp'),'warn');
   if(!S.video)return toast(t('noVideoToast'),'warn');
   if(S.exp&&S.exp.state==='running')return toast(t('busy'),'warn');
-  const sel=selected();if(!sel.length)return toast(t('noneSel'),'warn');
-  const single=S.set.mode==='single';
+  if(!selected().length)return toast(t('noneSel'),'warn');
+  S.xname='';$('#xname').value='';
+  renderX();xs.classList.add('open');
+}
+function closeX(){xs.classList.remove('open');renderMarks();renderTicks()}
+function renderX(){
+  const single=S.set.mode==='single',sel=selected();
+  $('#xSep').classList.toggle('on',!single);$('#xOne').classList.toggle('on',single);
+  $('#xnameWrap').style.display=single?'':'none';
+  $('#xname').placeholder=singleName(sel.length);
+  const clips=buildClips(sel,single),list=$('#xlist');list.innerHTML='';
+  const pvs=[];
+  clips.forEach((c,i)=>{
+    const row=document.createElement('div');row.className='xrow';
+    const top=document.createElement('div');top.className='xtop';
+    const ix=document.createElement('span');ix.className='idx';ix.textContent='#'+(i+1);
+    const rg=document.createElement('span');rg.className='rg';rg.textContent=fmt(c.s)+'–'+fmt(c.e);
+    const du=document.createElement('span');du.className='du';du.textContent=Math.round(c.e-c.s)+' s';
+    const rm=document.createElement('button');rm.className='ibtn';rm.setAttribute('aria-label',t('remove'));
+    rm.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    rm.onclick=()=>{
+      S.marks.forEach(m=>{if(c.ids.includes(m.id))m.sel=false});saveMarks();
+      if(!selected().length){closeX();return}
+      renderX();
+    };
+    top.append(ix,rg,du,rm);row.appendChild(top);
+    if(!single){
+      const first=S.marks.find(m=>m.id===c.ids[0]);
+      const eff=c.ids.map(id=>{const m=S.marks.find(x=>x.id===id);return m?m.name:''}).find(n=>n&&n.trim())||'';
+      const nm=document.createElement('input');nm.className='nm';nm.type='text';nm.maxLength=60;
+      nm.value=eff;nm.placeholder=t('xName');
+      nm.oninput=()=>{
+        c.ids.forEach(id=>{const m=S.marks.find(x=>x.id===id);if(m)m.name=''});
+        if(first)first.name=nm.value;
+        saveMarks();updPv();
+      };
+      const pv=document.createElement('div');pv.className='xpv';pvs.push(pv);
+      row.append(nm,pv);
+    }
+    list.appendChild(row);
+  });
+  function updPv(){const cl=buildClips(selected(),false);pvs.forEach((el,i)=>{el.textContent=cl[i]?cl[i].name+'.mp4':''})}
+  updPv();
+  const total=clips.reduce((a,c)=>a+(c.e-c.s),0);
+  $('#xtotal').textContent=t('xTotal',clips.length,fmt(total));
+  $('#xGo').textContent=single?t('exportOne',sel.length):t('exportN',clips.length);
+}
+function startExport(){
+  const single=S.set.mode==='single',sel=selected();
+  if(!sel.length)return;
   // v režime jedného videa sa prekrývajúce sa úseky vždy zlúčia (inak by sa dej opakoval)
   const clips=buildClips(sel,single);
-  const name=single?`${S.set.prefix||'zapas'}_highlights_${sel.length}x`:'';
-  const r=AB.startExport(JSON.stringify({src:S.video.uri,mode:single?'single':'separate',name,clips}));
+  const name=single?singleName(sel.length):'';
+  const r=AB.startExport(JSON.stringify({src:S.video.uri,mode:single?'single':'separate',name,
+    clips:clips.map(c=>({name:c.name,startMs:c.startMs,endMs:c.endMs}))}));
   if(r!=='ok')return toast(t('exportFail',r),'err');
-  S.exp={state:'running',i:1,n:single?1:clips.length,name:single?name:clips[0].name,pct:0};renderExport();
+  S.exp={state:'running',i:1,n:single?1:clips.length,name:single?name:clips[0].name,pct:0};
+  closeX();renderExport();
 }
-$('#bExport').onclick=doExport;
-function setMode(m){S.set.mode=m;ls.set('h28:set',S.set);renderExport()}
-$('#mSep').onclick=()=>setMode('separate');$('#mOne').onclick=()=>setMode('single');
+function setMode(m){S.set.mode=m;ls.set('h28:set',S.set);renderX()}
+$('#bExport').onclick=openExport;$('#xGo').onclick=startExport;$('#xClose').onclick=closeX;
+$('#xSep').onclick=()=>setMode('separate');$('#xOne').onclick=()=>setMode('single');
+$('#xname').oninput=e=>{S.xname=e.target.value;$('#xGo').textContent=$('#xGo').textContent;$('#xname').placeholder=singleName(selected().length)};
 window.onExportProgress=s=>{
   const prev=S.exp&&S.exp.state;S.exp=s;renderExport();
   if(prev!=='running')return;
@@ -639,7 +733,7 @@ function closeSheet(){
 }
 $('#btnSet').onclick=openSheet;$('#bClose').onclick=closeSheet;
 sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
-window.h28Back=()=>{if(sheet.classList.contains('open')){closeSheet();return true}return false};
+window.h28Back=()=>{if(xs.classList.contains('open')){closeX();return true}if(sheet.classList.contains('open')){closeSheet();return true}return false};
 
 /* ---------- misc wiring ---------- */
 $('#btnOpen').onclick=openVideo;$('#btnOpen2').onclick=openVideo;
