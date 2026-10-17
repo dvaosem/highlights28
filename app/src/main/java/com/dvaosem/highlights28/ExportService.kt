@@ -62,26 +62,50 @@ class ExportService : Service() {
             val root = JSONObject(json)
             val src = Uri.parse(root.getString("src"))
             val clips = root.getJSONArray("clips")
-            n = clips.length()
 
-            for (i in 0 until n) {
-                val c = clips.getJSONObject(i)
-                val name = safeName(c.getString("name"))
+            if (root.optString("mode", "separate") == "single") {
+                // všetky vybrané úseky do jedného videa
+                n = 1
+                val name = safeName(root.optString("name", "highlights"))
+                val ranges = (0 until clips.length()).map {
+                    val c = clips.getJSONObject(it)
+                    c.getLong("startMs") to c.getLong("endMs")
+                }
                 var lastPct = -1
-                emit(state("running", i + 1, n, name, 0, ok, failed, ""))
+                emit(state("running", 1, 1, name, 0, ok, failed, ""))
                 try {
-                    Clipper.cut(
-                        this, src, c.getLong("startMs"), c.getLong("endMs"), name
-                    ) { pct ->
+                    Clipper.cutMany(this, src, ranges, name) { pct ->
                         if (pct != lastPct && (pct == 100 || pct % 5 == 0)) {
                             lastPct = pct
-                            emit(state("running", i + 1, n, name, pct, ok, failed, ""))
+                            emit(state("running", 1, 1, name, pct, ok, failed, ""))
                         }
                     }
                     ok++
                 } catch (e: Exception) {
                     failed++
                     lastError = e.message ?: e.javaClass.simpleName
+                }
+            } else {
+                n = clips.length()
+                for (i in 0 until n) {
+                    val c = clips.getJSONObject(i)
+                    val name = safeName(c.getString("name"))
+                    var lastPct = -1
+                    emit(state("running", i + 1, n, name, 0, ok, failed, ""))
+                    try {
+                        Clipper.cut(
+                            this, src, c.getLong("startMs"), c.getLong("endMs"), name
+                        ) { pct ->
+                            if (pct != lastPct && (pct == 100 || pct % 5 == 0)) {
+                                lastPct = pct
+                                emit(state("running", i + 1, n, name, pct, ok, failed, ""))
+                            }
+                        }
+                        ok++
+                    } catch (e: Exception) {
+                        failed++
+                        lastError = e.message ?: e.javaClass.simpleName
+                    }
                 }
             }
             emit(state(if (ok > 0 || n == 0) "done" else "error", n, n, "", 100, ok, failed, lastError))

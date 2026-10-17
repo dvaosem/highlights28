@@ -29,10 +29,17 @@ object Clipper {
         endMs: Long,
         outName: String,
         onProgress: (Int) -> Unit
+    ) = cutMany(ctx, src, listOf(startMs to endMs), outName, onProgress)
+
+    /** Vystrihne viac úsekov a zlepí ich (v poradí) do jedného mp4. */
+    fun cutMany(
+        ctx: Context,
+        src: Uri,
+        ranges: List<Pair<Long, Long>>,
+        outName: String,
+        onProgress: (Int) -> Unit
     ) {
-        val startUs = startMs * 1000L
-        val endUs = endMs * 1000L
-        require(endUs > startUs) { "empty range" }
+        require(ranges.isNotEmpty()) { "no ranges" }
 
         val resolver = ctx.contentResolver
         val extractor = MediaExtractor()
@@ -95,54 +102,69 @@ object Clipper {
             muxer.start()
             muxerStarted = true
 
-            extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
-
             val buf = ByteBuffer.allocate(BUF_SIZE)
             val info = MediaCodec.BufferInfo()
-            var baseUs = -1L
+            var offsetUs = 0L
+            var anyWritten = false
             var lastPct = -1
 
-            while (true) {
-                val track = extractor.sampleTrackIndex
-                val time = extractor.sampleTime
-                if (track < 0 || time < 0) break
-                if (time > endUs) break
+            for ((ri, r) in ranges.withIndex()) {
+                val startUs = r.first * 1000L
+                val endUs = r.second * 1000L
+                if (endUs <= startUs) continue
 
-                // počiatok osi = prvý video sample po seeku
-                if (baseUs < 0) {
-                    if (track != videoIdx) {
-                        // audio pred prvým video keyframe-om zahodíme
-                        if (!extractor.advance()) break
-                        continue
+                extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+                var baseUs = -1L
+                var maxPts = 0L
+
+                while (true) {
+                    val track = extractor.sampleTrackIndex
+                    val time = extractor.sampleTime
+                    if (track < 0 || time < 0) break
+                    if (time > endUs) break
+
+                    // počiatok osi = prvý video sample po seeku
+                    if (baseUs < 0) {
+                        if (track != videoIdx) {
+                            // audio pred prvým video keyframe-om zahodíme
+                            if (!extractor.advance()) break
+                            continue
+                        }
+                        baseUs = time
                     }
-                    baseUs = time
+
+                    buf.clear()
+                    val size = extractor.readSampleData(buf, 0)
+                    if (size < 0) break
+
+                    val pts = time - baseUs
+                    if (pts >= 0) {
+                        info.set(
+                            0,
+                            size,
+                            pts + offsetUs,
+                            if (extractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0)
+                                MediaCodec.BUFFER_FLAG_KEY_FRAME else 0
+                        )
+                        muxer.writeSampleData(trackMap.getValue(track), buf, info)
+                        if (pts > maxPts) maxPts = pts
+                    }
+
+                    val seg = (((time - startUs) * 100L) / (endUs - startUs)).toInt().coerceIn(0, 100)
+                    val pct = (ri * 100 + seg) / ranges.size
+                    if (pct != lastPct) {
+                        lastPct = pct
+                        onProgress(pct)
+                    }
+                    if (!extractor.advance()) break
                 }
 
-                buf.clear()
-                val size = extractor.readSampleData(buf, 0)
-                if (size < 0) break
-
-                val pts = time - baseUs
-                if (pts >= 0) {
-                    info.set(
-                        0,
-                        size,
-                        pts,
-                        if (extractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0)
-                            MediaCodec.BUFFER_FLAG_KEY_FRAME else 0
-                    )
-                    muxer.writeSampleData(trackMap.getValue(track), buf, info)
-                }
-
-                val pct = (((time - startUs) * 100L) / (endUs - startUs)).toInt().coerceIn(0, 100)
-                if (pct != lastPct) {
-                    lastPct = pct
-                    onProgress(pct)
-                }
-                if (!extractor.advance()) break
+                if (baseUs < 0) continue // úsek bez dát preskočíme
+                anyWritten = true
+                offsetUs += maxPts + 33_333L // ďalší úsek nadväzuje o ~1 snímku neskôr
             }
 
-            if (baseUs < 0) throw IllegalStateException("no samples in range")
+            if (!anyWritten) throw IllegalStateException("no samples in range")
 
             muxer.stop()
             muxerStarted = false
