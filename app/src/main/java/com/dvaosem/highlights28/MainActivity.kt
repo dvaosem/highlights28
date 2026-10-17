@@ -9,24 +9,18 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.view.KeyEvent
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
-import android.webkit.WebResourceResponse
-import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import org.json.JSONObject
-import java.io.ByteArrayInputStream
 import java.io.File
-import java.io.FileInputStream
-import java.io.InputStream
 import java.util.Collections
 
 /**
@@ -36,7 +30,6 @@ import java.util.Collections
 class MainActivity : Activity() {
 
     companion object {
-        const val HOST = "appassets.androidplatform.net"
         private const val REQ_PICK = 1
         private const val REQ_NOTIF = 2
     }
@@ -45,6 +38,8 @@ class MainActivity : Activity() {
 
     // URI videí, ktoré používateľ vybral (WebView smie čítať len tie)
     private val allowed: MutableSet<String> = Collections.synchronizedSet(HashSet())
+
+    private var server: LocalServer? = null
 
     @Volatile
     private var volKeys = true
@@ -58,7 +53,7 @@ class MainActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         web = WebView(this)
-        web.setBackgroundColor(Color.parseColor("#080C14"))
+        web.setBackgroundColor(Color.parseColor("#141413"))
         setContentView(web)
 
         web.settings.apply {
@@ -67,28 +62,13 @@ class MainActivity : Activity() {
             mediaPlaybackRequiresUserGesture = false
             allowFileAccess = false
             allowContentAccess = false
-            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         }
 
         web.webViewClient = object : WebViewClient() {
-            override fun shouldInterceptRequest(
-                view: WebView, request: WebResourceRequest
-            ): WebResourceResponse? {
-                val u = request.url
-                if (u.host != HOST) return null
-                return when (u.path) {
-                    "/", "/index.html" -> WebResourceResponse(
-                        "text/html", "utf-8", assets.open("index.html")
-                    )
-                    "/video" -> serveVideo(request)
-                    else -> err(404)
-                }
-            }
-
             override fun shouldOverrideUrlLoading(
                 view: WebView, request: WebResourceRequest
             ): Boolean {
-                if (request.url.host == HOST) return false
+                if (request.url.host == "127.0.0.1") return false
                 try {
                     startActivity(Intent(Intent.ACTION_VIEW, request.url))
                 } catch (_: Exception) {
@@ -99,7 +79,10 @@ class MainActivity : Activity() {
 
         web.addJavascriptInterface(Bridge(), "AndroidBridge")
         ExportService.listener = { s -> js("window.onExportProgress&&window.onExportProgress($s)") }
-        web.loadUrl("https://$HOST/index.html")
+        val token = java.util.UUID.randomUUID().toString().replace("-", "")
+        server = LocalServer(this, token, allowed)
+        val port = server!!.start()
+        web.loadUrl("http://127.0.0.1:$port/$token/index.html")
     }
 
     // ---------- lifecycle ----------
@@ -116,6 +99,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         ExportService.listener = null
+        server?.stop()
         web.destroy()
         super.onDestroy()
     }
@@ -167,100 +151,6 @@ class MainActivity : Activity() {
             }
         }
         return JSONObject().put("uri", uri.toString()).put("name", name).put("size", size).toString()
-    }
-
-    private fun err(code: Int) = WebResourceResponse(
-        "text/plain", "utf-8", code, "Error", emptyMap(), ByteArrayInputStream(ByteArray(0))
-    )
-
-    /** Streamuje súbor z content URI s podporou HTTP Range (potrebné na seekovanie vo <video>). */
-    private fun serveVideo(req: WebResourceRequest): WebResourceResponse {
-        val key = req.url.getQueryParameter("u") ?: return err(400)
-        if (!allowed.contains(key)) return err(403)
-        val pfd = try {
-            contentResolver.openFileDescriptor(Uri.parse(key), "r")
-        } catch (_: Exception) {
-            null
-        } ?: return err(404)
-
-        val total = pfd.statSize
-        if (total <= 0) {
-            pfd.close()
-            return err(404)
-        }
-
-        val range = req.requestHeaders["Range"] ?: req.requestHeaders["range"]
-        var start = 0L
-        var end = total - 1
-        var partial = false
-        if (range != null && range.startsWith("bytes=")) {
-            val p = range.removePrefix("bytes=").split("-")
-            val s = p.getOrNull(0)?.toLongOrNull()
-            val e = p.getOrNull(1)?.toLongOrNull()
-            if (s != null) {
-                start = s
-                if (e != null) end = minOf(e, total - 1)
-                partial = true
-            } else if (e != null) {
-                start = maxOf(0L, total - e)
-                partial = true
-            }
-        }
-        if (start > end || start >= total) {
-            pfd.close()
-            return err(416)
-        }
-
-        val len = end - start + 1
-        val fis = FileInputStream(pfd.fileDescriptor)
-        fis.channel.position(start)
-
-        val headers = HashMap<String, String>()
-        headers["Accept-Ranges"] = "bytes"
-        headers["Content-Length"] = len.toString()
-        headers["Cache-Control"] = "no-store"
-        if (partial) headers["Content-Range"] = "bytes $start-$end/$total"
-
-        return WebResourceResponse(
-            "video/mp4", null,
-            if (partial) 206 else 200,
-            if (partial) "Partial Content" else "OK",
-            headers,
-            LimitedStream(fis, pfd, len)
-        )
-    }
-
-    private class LimitedStream(
-        private val inp: FileInputStream,
-        private val pfd: ParcelFileDescriptor,
-        private var left: Long
-    ) : InputStream() {
-        override fun read(): Int {
-            if (left <= 0) return -1
-            val b = inp.read()
-            if (b >= 0) left--
-            return b
-        }
-
-        override fun read(b: ByteArray, off: Int, len: Int): Int {
-            if (left <= 0) return -1
-            val n = inp.read(b, off, minOf(len.toLong(), left).toInt())
-            if (n > 0) left -= n
-            return n
-        }
-
-        override fun available(): Int = minOf(left, 65536L).toInt()
-
-        override fun close() {
-            try {
-                inp.close()
-            } catch (_: Exception) {
-            }
-            try {
-                pfd.close()
-            } catch (_: Exception) {
-            }
-        }
     }
 
     private fun installApk(f: File) {

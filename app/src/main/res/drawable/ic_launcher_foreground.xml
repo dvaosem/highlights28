@@ -6,9 +6,9 @@
     android:viewportHeight="108">
     <!-- play trojuholník + značka (vlajka) -->
     <path
-        android:fillColor="#C8F135"
+        android:fillColor="#E8E6DC"
         android:pathData="M40,34 L40,74 L74,54 Z" />
     <path
-        android:fillColor="#080C14"
+        android:fillColor="#141413"
         android:pathData="M48,46 L48,62 L62,54 Z" />
 </vector>
