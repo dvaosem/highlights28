@@ -8,8 +8,10 @@ by [dvaosem](https://dvaosem.com)
 
 ## Funkcie
 
-- Výber mp4 zo zariadenia, appka si pamätá naposledy otvorené video a jeho značky
-- **ZNAČKA** (veľké tlačidlo alebo tlačidlo hlasitosti hore), názov cez rýchle čipy alebo ručne
+- **Projekty**: každé otvorené video je projekt (video + značky + názvy), ukladá sa automaticky. Nový projekt = otvoriť ďalšie video, uložené projekty sa vyberajú v Nastaveniach (premenovanie, mazanie s možnosťou Späť)
+- **ZNAČKA** (tlačidlo v appke; hardvérové tlačidlá hlasitosti zostávajú na hlasitosť), názov cez rýchle čipy alebo ručne, okamžité Späť
+- Landscape: video na celú obrazovku, dole tenká lišta; klik vľavo/vpravo na video = −/+ malý posun
+- Export v samostatnom okne (názvy klipov, výber, samostatné klipy alebo jedno video)
 - Sekundy pred/po: globálny default + úprava pri každej značke zvlášť
 - Posun ±malý/±veľký (nastaviteľné), dvojtap na okraj videa, slider so značkami
 - Rýchlosť 1× / 1.5× / 2× / 4×
@@ -50,5 +52,5 @@ UI je súčasťou APK, takže zmena UI = nový build (push do `main`).
 ## Známe obmedzenia
 
 - Pri 4× rýchlosti môže video trhať (záleží na zariadení a kodeku).
-- Tlačidlá hlasitosti sú v appke prebraté na značkovanie (vypnúť sa dá v nastaveniach).
+- Projekt sa vie znova otvoriť, kým má appka prístup k súboru; ak ho telefón stratí, appka si vypýta výber videa znova (značky ostanú).
 - Písma Space Mono a Syne sa načítajú z internetu, offline sa použije systémové písmo.

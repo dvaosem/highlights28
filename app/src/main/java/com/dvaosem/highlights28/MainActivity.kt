@@ -11,7 +11,6 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.provider.Settings
-import android.view.KeyEvent
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
@@ -43,9 +42,6 @@ class MainActivity : Activity() {
     private val allowed: MutableSet<String> = Collections.synchronizedSet(HashSet())
 
     private var server: LocalServer? = null
-
-    @Volatile
-    private var volKeys = true
 
     @Volatile
     private var updateUrl: String? = null
@@ -112,17 +108,6 @@ class MainActivity : Activity() {
         web.evaluateJavascript("(window.h28Back?window.h28Back():false)") { r ->
             if (r != "true") finish()
         }
-    }
-
-    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        if (volKeys && (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN)) {
-            if (event?.repeatCount == 0) {
-                val k = if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) "up" else "down"
-                js("window.onVolumeKey&&window.onVolumeKey('$k')")
-            }
-            return true
-        }
-        return super.onKeyDown(keyCode, event)
     }
 
     @Deprecated("Deprecated in Java")
@@ -218,11 +203,6 @@ class MainActivity : Activity() {
                 if (on) c.hide(WindowInsetsCompat.Type.systemBars())
                 else c.show(WindowInsetsCompat.Type.systemBars())
             }
-        }
-
-        @JavascriptInterface
-        fun setVolumeKeys(on: Boolean) {
-            volKeys = on
         }
 
         /** Vráti "ok" alebo kód chyby. */
