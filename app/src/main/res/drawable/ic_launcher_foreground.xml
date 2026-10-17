@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- play trojuholník + značka (vlajka) -->
+    <path
+        android:fillColor="#C8F135"
+        android:pathData="M40,34 L40,74 L74,54 Z" />
+    <path
+        android:fillColor="#080C14"
+        android:pathData="M48,46 L48,62 L62,54 Z" />
+</vector>

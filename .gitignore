@@ -1,0 +1,11 @@
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+*.jks
+secrets/
+*-firebase-adminsdk-*.json
+*-sa*.php
+.DS_Store
