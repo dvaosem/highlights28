@@ -18,16 +18,26 @@ import java.net.URL
 object UpdateManager {
     private const val API = "https://api.github.com/repos/dvaosem/highlights28/releases/latest"
     private const val DOWNLOAD_PREFIX = "https://github.com/dvaosem/highlights28/releases/download/"
+    private const val API_ASSET_PREFIX = "https://api.github.com/repos/dvaosem/highlights28/releases/assets/"
     private const val ASSET = "highlights28.apk"
 
     data class Info(val build: Int, val url: String?)
 
-    fun latest(): Info {
+    fun token(ctx: Context): String =
+        ctx.getSharedPreferences("h28", Context.MODE_PRIVATE).getString("token", "") ?: ""
+
+    fun setToken(ctx: Context, t: String) {
+        ctx.getSharedPreferences("h28", Context.MODE_PRIVATE).edit().putString("token", t.trim()).apply()
+    }
+
+    fun latest(ctx: Context): Info {
+        val tok = token(ctx)
         val c = URL(API).openConnection() as HttpURLConnection
         c.connectTimeout = 10000
         c.readTimeout = 10000
         c.setRequestProperty("Accept", "application/vnd.github+json")
         c.setRequestProperty("User-Agent", "highlights28")
+        if (tok.isNotEmpty()) c.setRequestProperty("Authorization", "Bearer $tok")
         try {
             if (c.responseCode != 200) throw IOException("HTTP ${c.responseCode}")
             val j = JSONObject(c.inputStream.bufferedReader().use { it.readText() })
@@ -37,7 +47,8 @@ object UpdateManager {
             val assets = j.getJSONArray("assets")
             for (i in 0 until assets.length()) {
                 val a = assets.getJSONObject(i)
-                if (a.getString("name") == ASSET) url = a.getString("browser_download_url")
+                if (a.getString("name") == ASSET)
+                    url = if (tok.isNotEmpty()) a.getString("url") else a.getString("browser_download_url")
             }
             return Info(build, url)
         } finally {
@@ -46,15 +57,38 @@ object UpdateManager {
     }
 
     fun download(ctx: Context, url: String, onProgress: (Int) -> Unit): File {
-        if (!url.startsWith(DOWNLOAD_PREFIX)) throw IOException("bad url")
+        if (!url.startsWith(DOWNLOAD_PREFIX) && !url.startsWith(API_ASSET_PREFIX)) throw IOException("bad url")
+        val tok = token(ctx)
         val dir = File(ctx.cacheDir, "updates").apply { mkdirs() }
         val out = File(dir, ASSET)
-        val c = URL(url).openConnection() as HttpURLConnection
-        c.connectTimeout = 15000
-        c.readTimeout = 30000
-        c.setRequestProperty("User-Agent", "highlights28")
+        var cur = url
+        var c: HttpURLConnection
+        var hops = 0
+        while (true) {
+            c = URL(cur).openConnection() as HttpURLConnection
+            c.instanceFollowRedirects = false
+            c.connectTimeout = 15000
+            c.readTimeout = 30000
+            c.setRequestProperty("User-Agent", "highlights28")
+            if (cur.startsWith(API_ASSET_PREFIX) && tok.isNotEmpty()) {
+                c.setRequestProperty("Authorization", "Bearer $tok")
+                c.setRequestProperty("Accept", "application/octet-stream")
+            }
+            val code = c.responseCode
+            if (code in intArrayOf(301, 302, 303, 307, 308)) {
+                val loc = c.getHeaderField("Location") ?: throw IOException("redirect")
+                c.disconnect()
+                if (!loc.startsWith("https://") || ++hops > 5) throw IOException("bad redirect")
+                cur = loc
+                continue
+            }
+            if (code != 200) {
+                c.disconnect()
+                throw IOException("HTTP $code")
+            }
+            break
+        }
         try {
-            if (c.responseCode != 200) throw IOException("HTTP ${c.responseCode}")
             val total = c.contentLengthLong
             var done = 0L
             var last = -1
@@ -100,6 +134,7 @@ object UpdateManager {
             js.cancel(JOB_ID)
             return
         }
+        try {
         if (js.getPendingJob(JOB_ID) != null) return
         js.schedule(
             JobInfo.Builder(JOB_ID, ComponentName(ctx, UpdateJob::class.java))
@@ -108,6 +143,8 @@ object UpdateManager {
                 .setPersisted(true)
                 .build()
         )
+        } catch (_: Exception) {
+        }
     }
 
     /**

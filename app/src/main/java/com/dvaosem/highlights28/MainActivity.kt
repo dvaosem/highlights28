@@ -84,8 +84,23 @@ class MainActivity : Activity() {
         val token = java.util.UUID.randomUUID().toString().replace("-", "")
         server = LocalServer(this, token, allowed)
         val port = server!!.start()
-        UpdateManager.schedule(this)
+        installCrashLog()
+        try {
+            UpdateManager.schedule(this)
+        } catch (_: Throwable) {
+        }
         web.loadUrl("http://127.0.0.1:$port/$token/index.html")
+    }
+
+    private fun installCrashLog() {
+        val old = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            try {
+                File(filesDir, "crash.txt").writeText(android.util.Log.getStackTraceString(e).take(3000))
+            } catch (_: Throwable) {
+            }
+            old?.uncaughtException(t, e)
+        }
     }
 
     // ---------- lifecycle ----------
@@ -273,6 +288,23 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun hasToken(): Boolean = UpdateManager.token(this@MainActivity).isNotEmpty()
+
+        @JavascriptInterface
+        fun setToken(t: String) = UpdateManager.setToken(this@MainActivity, t)
+
+        /** Text poslednej chyby (pád appky), prázdny ak žiadna. */
+        @JavascriptInterface
+        fun lastCrash(): String = try {
+            File(filesDir, "crash.txt").takeIf { it.exists() }?.readText() ?: ""
+        } catch (_: Exception) { "" }
+
+        @JavascriptInterface
+        fun clearCrash() {
+            File(filesDir, "crash.txt").delete()
+        }
+
+        @JavascriptInterface
         fun getAutoUpdate(): Boolean = UpdateManager.autoEnabled(this@MainActivity)
 
         @JavascriptInterface
@@ -287,7 +319,7 @@ class MainActivity : Activity() {
             Thread {
                 val r = JSONObject().put("manual", manual)
                 try {
-                    val latest = UpdateManager.latest()
+                    val latest = UpdateManager.latest(this@MainActivity)
                     val current = getAppBuild()
                     updateUrl = latest.url
                     r.put("available", latest.build > current && latest.url != null)

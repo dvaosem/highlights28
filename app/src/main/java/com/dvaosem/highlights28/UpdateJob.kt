@@ -17,7 +17,7 @@ class UpdateJob : JobService() {
         if (!UpdateManager.autoEnabled(this) || MainActivity.foreground || ExportService.running) return false
         Thread {
             try {
-                val latest = UpdateManager.latest()
+                val latest = UpdateManager.latest(this)
                 val current = packageManager.getPackageInfo(packageName, 0).longVersionCode.toInt()
                 val url = latest.url
                 if (latest.build > current && url != null && !MainActivity.foreground && !ExportService.running) {
