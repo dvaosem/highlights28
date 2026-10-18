@@ -123,8 +123,11 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 .chip.on{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:700}
 .transport{display:flex;gap:6px;margin:4px 0}
 .transport .ibtn{height:40px}
-.transport .ibtn{flex:1;font-weight:700;font-size:13px}
-.transport .play{flex:1.3;background:var(--bg3)}
+.transport .ibtn{flex:1 1 0;min-width:0;padding:0 2px;font-weight:700;font-size:13px}
+.transport{width:100%}
+.grip{width:44px;height:5px;border-radius:3px;background:#fff;opacity:.85;margin:-4px auto 10px;cursor:pointer;touch-action:none;position:relative}
+.grip::before{content:"";position:absolute;inset:-14px -30px}
+.transport .play{flex:1.2;background:var(--bg3)}
 .markbtn.ok{background:var(--grn);color:#141413}
 .markbtn{width:100%;min-height:44px;border-radius:14px;font:800 14px var(--disp);letter-spacing:.04em;box-shadow:0 0 24px rgba(232,230,220,.10)}
 .quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;min-height:0}
@@ -325,6 +328,7 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 
 <div class="sheet" id="sheet">
   <div class="panel" role="dialog" aria-modal="true">
+    <div class="grip" id="sGrip" aria-label="Close"></div>
     <h3 data-i="settings"></h3>
     <div class="psec">
       <div class="prow-h"><b data-i="projects"></b><button class="chip on" id="bNewProj" data-i="newProject"></button></div>
@@ -1272,6 +1276,10 @@ function closeSheet(){
   try{if(AB){AB.setAutoUpdate($('#sAuto').checked);const tk=$('#sToken').value.trim();if(tk){AB.setToken(tk);AB.checkUpdate(true)}}}catch(e){}
   sheet.classList.remove('open');updateStepLabels();renderMarks();
 }
+$('#sGrip').onclick=()=>closeSheet();
+{let y0=null;const g=$('#sGrip');g.addEventListener('pointerdown',e=>{y0=e.clientY});
+ g.addEventListener('pointermove',e=>{if(y0!==null&&e.clientY-y0>30){y0=null;closeSheet()}});
+ g.addEventListener('pointerup',()=>{y0=null})}
 $('#btnSet').onclick=openSheet;$('#bClose').onclick=closeSheet;
 sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
 window.h28Back=()=>{if(!$('#onb').hidden){$('#onb').hidden=true;ls.set('h28:onb',1);return true}if($('#gplay').classList.contains('on')){closePlayer();return true}if(gal.classList.contains('open')){if(E.on){exitEdit();return true}if(galFolder!==null){galFolder=null;renderGallery();return true}gal.classList.remove('open');return true}if(xs.classList.contains('open')){closeX();return true}if(sheet.classList.contains('open')){closeSheet();return true}return false};

@@ -36,6 +36,7 @@ class MainActivity : Activity() {
     companion object {
         private const val REQ_PICK = 1
         private const val REQ_NOTIF = 2
+        private const val REQ_MEDIA = 5
         private const val REQ_SAVE = 3
         private const val REQ_BACKUP = 4
 
@@ -175,6 +176,34 @@ class MainActivity : Activity() {
         js("window.onVideoPicked&&window.onVideoPicked(${info(uri)})")
     }
 
+    private var pendingPick = false
+
+    override fun onRequestPermissionsResult(code: Int, perms: Array<out String>, res: IntArray) {
+        super.onRequestPermissionsResult(code, perms, res)
+        if (code == REQ_MEDIA && pendingPick) {
+            pendingPick = false
+            launchPicker()
+        }
+    }
+
+    /** Natívna galéria (predvolená appka); ak chýba, systémový výber súborov. */
+    private fun launchPicker() {
+        @Suppress("DEPRECATION")
+        try {
+            val i = Intent(Intent.ACTION_PICK, android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI)
+            i.type = "video/*"
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+            startActivityForResult(i, REQ_PICK)
+        } catch (_: Exception) {
+            val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "video/*"
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+            }
+            startActivityForResult(i, REQ_PICK)
+        }
+    }
+
     // ---------- helpers ----------
 
     private fun js(code: String) = runOnUiThread { web.evaluateJavascript(code, null) }
@@ -220,26 +249,18 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun pickVideo() {
             runOnUiThread {
-                val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                    addCategory(Intent.CATEGORY_OPENABLE)
-                    type = "video/*"
-                    addFlags(
-                        Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                            Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
-                    )
-                }
-                @Suppress("DEPRECATION")
-                startActivityForResult(i, REQ_PICK)
+                val perm = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_VIDEO
+                else Manifest.permission.READ_EXTERNAL_STORAGE
+                if (checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED) {
+                    pendingPick = true
+                    requestPermissions(arrayOf(perm), REQ_MEDIA)
+                } else launchPicker()
             }
         }
 
         /** Znovu otvorí naposledy použité video (ak ešte máme trvalé oprávnenie). Vráti info JSON alebo "". */
         @JavascriptInterface
         fun reopen(uriStr: String): String {
-            val ok = contentResolver.persistedUriPermissions.any {
-                it.isReadPermission && it.uri.toString() == uriStr
-            }
-            if (!ok) return ""
             return try {
                 val uri = Uri.parse(uriStr)
                 contentResolver.openFileDescriptor(uri, "r")?.close() ?: return ""
