@@ -276,6 +276,10 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
       <div class="prow-h"><b data-i="projects"></b><button class="chip on" id="bNewProj" data-i="newProject"></button></div>
       <div class="plist" id="plist"></div>
     </div>
+    <div class="psec" id="msec">
+      <div class="prow-h"><b id="mTitle"></b><span><button class="chip" id="bMSugg" data-i="clearSugg"></button> <button class="chip" id="bMAll" data-i="clearMarks"></button></span></div>
+      <div class="plist" id="mlist"></div>
+    </div>
     <div class="f"><label for="sLang" data-i="lang"></label><select id="sLang"><option value="sk">Slovenčina</option><option value="en">English</option></select></div>
     <div class="f"><label for="sBefore" data-i="before"></label><input type="number" id="sBefore" min="0" max="300" inputmode="numeric"></div>
     <div class="f"><label for="sAfter" data-i="after"></label><input type="number" id="sAfter" min="0" max="300" inputmode="numeric"></div>
@@ -327,7 +331,7 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 const I18N={
 sk:{noVideo:'Otvor video zo zariadenia (mp4). Nič sa nenahráva.',open:'Otvoriť video',mark:'ZNAČKA',marks:'Značky',all:'Všetko',none:'Nič',
  settings:'Nastavenia',before:'Sekúnd pred značkou',after:'Sekúnd po značke',stepSmall:'Malý posun (s)',stepBig:'Veľký posun (s)',
- prefix:'Predvolený názov klipu',merge:'Zlúčiť prekrývajúce sa klipy',volKeys:'Hlasitosť: hore = značka, dole = −veľký posun',autoUpd:'Automaticky aktualizovať (Wi-Fi)',lang:'Jazyk',suggest:'Navrhnúť',suggN:'Návrhy ({0})',acceptAll:'Prijať všetky',dismissAll:'Zahodiť',kindWhistle:'hvizd',kindNoise:'hluk',analyzing:'Analyzujem {0}%',noSugg:'Nič výrazné som nenašiel.',suggFound:'Nájdených návrhov: {0}',analyzeErr:'Analýza zlyhala ({0})',quickNames:'Rýchle názvy (čiarka)',token:'GitHub kľúč',tokenHint:'Treba len ak je repozitár súkromný (token s právom Contents: read). Ukladá sa iba v telefóne.',resumed:'Pokračujem od {0}',share:'Zdieľať',recent:'Posledné projekty',
+ prefix:'Predvolený názov klipu',merge:'Zlúčiť prekrývajúce sa klipy',volKeys:'Hlasitosť: hore = značka, dole = −veľký posun',autoUpd:'Automaticky aktualizovať (Wi-Fi)',lang:'Jazyk',manageMarks:'Správa značiek ({0})',clearMarks:'Zmazať všetky',clearSugg:'Zmazať návrhy',noMarks:'Zatiaľ žiadne značky.',marksCleared:'Značky zmazané',suggest:'Navrhnúť',suggN:'Návrhy ({0})',acceptAll:'Prijať všetky',dismissAll:'Zahodiť',kindWhistle:'hvizd',kindNoise:'hluk',analyzing:'Analyzujem {0}%',noSugg:'Nič výrazné som nenašiel.',suggFound:'Nájdených návrhov: {0}',analyzeErr:'Analýza zlyhala ({0})',quickNames:'Rýchle názvy (čiarka)',token:'GitHub kľúč',tokenHint:'Treba len ak je repozitár súkromný (token s právom Contents: read). Ukladá sa iba v telefóne.',resumed:'Pokračujem od {0}',share:'Zdieľať',recent:'Posledné projekty',
  hintBefore:'Pri každej značke môžeš sekundy pred/po zmeniť zvlášť. Nové nastavenie platí pre ďalšie značky.',
  copyFfmpeg:'Kopírovať ffmpeg príkazy',checkUpd:'Skontrolovať aktualizáciu',close:'Zavrieť',
  emptyList:'Zatiaľ žiadne značky. Pri sledovaní stlač ZNAČKA.',namePh:'Názov (voliteľné)',secBefore:'pred',secAfter:'po',
@@ -342,7 +346,7 @@ sk:{noVideo:'Otvor video zo zariadenia (mp4). Nič sa nenahráva.',open:'Otvori�
  helpMark:'Značka pri {0}'},
 en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Open video',mark:'MARK',marks:'Marks',all:'All',none:'None',
  settings:'Settings',before:'Seconds before mark',after:'Seconds after mark',stepSmall:'Small skip (s)',stepBig:'Big skip (s)',
- prefix:'Default clip name',merge:'Merge overlapping clips',volKeys:'Volume: up = mark, down = −big skip',autoUpd:'Auto-update (Wi-Fi)',lang:'Language',suggest:'Suggest',suggN:'Suggestions ({0})',acceptAll:'Accept all',dismissAll:'Dismiss',kindWhistle:'whistle',kindNoise:'noise',analyzing:'Analyzing {0}%',noSugg:'Nothing stood out.',suggFound:'Suggestions found: {0}',analyzeErr:'Analysis failed ({0})',quickNames:'Quick names (comma)',token:'GitHub token',tokenHint:'Only needed if the repository is private (token with Contents: read). Stored on this phone only.',resumed:'Resuming at {0}',share:'Share',recent:'Recent projects',
+ prefix:'Default clip name',merge:'Merge overlapping clips',volKeys:'Volume: up = mark, down = −big skip',autoUpd:'Auto-update (Wi-Fi)',lang:'Language',manageMarks:'Manage marks ({0})',clearMarks:'Delete all',clearSugg:'Clear suggestions',noMarks:'No marks yet.',marksCleared:'Marks deleted',suggest:'Suggest',suggN:'Suggestions ({0})',acceptAll:'Accept all',dismissAll:'Dismiss',kindWhistle:'whistle',kindNoise:'noise',analyzing:'Analyzing {0}%',noSugg:'Nothing stood out.',suggFound:'Suggestions found: {0}',analyzeErr:'Analysis failed ({0})',quickNames:'Quick names (comma)',token:'GitHub token',tokenHint:'Only needed if the repository is private (token with Contents: read). Stored on this phone only.',resumed:'Resuming at {0}',share:'Share',recent:'Recent projects',
  hintBefore:'You can change seconds before/after per mark. New values apply to future marks.',
  copyFfmpeg:'Copy ffmpeg commands',checkUpd:'Check for update',close:'Close',
  emptyList:'No marks yet. Press MARK while watching.',namePh:'Name (optional)',secBefore:'before',secAfter:'after',
@@ -838,6 +842,33 @@ $('#bCheckUpd').onclick=()=>{if(AB)AB.checkUpdate(true);else toast(t('onlyApp'),
 
 /* ---------- projects ---------- */
 function marksCount(p){return S.proj&&S.proj.id===p.id?S.marks.length:ls.get('h28:marks:'+p.uri,[]).length}
+function renderMgmt(){
+  const box=$('#mlist');box.innerHTML='';
+  $('#mTitle').textContent=t('manageMarks',S.marks.length);
+  $('#bMAll').style.display=S.marks.length?'':'none';
+  $('#bMSugg').style.display=(S.sugg&&S.sugg.length)?'':'none';
+  if(!S.marks.length){const e=document.createElement('div');e.className='hint';e.textContent=t('noMarks');box.appendChild(e);return}
+  S.marks.forEach(m=>{
+    const row=document.createElement('div');row.className='prj';
+    const r=document.createElement('div');r.className='r';
+    const tm=document.createElement('button');tm.className='chip';tm.textContent=fmt(m.t);
+    tm.onclick=()=>{closeSheet();seekTo(Math.max(0,m.t-5))};
+    const inp=document.createElement('input');inp.type='text';inp.value=m.name||'';inp.placeholder=t('mark')+' '+fmt(m.t);inp.maxLength=40;
+    inp.oninput=()=>{m.name=inp.value;saveMarks()};
+    inp.onchange=()=>{renderMarks()};
+    const del=document.createElement('button');del.className='ibtn';del.setAttribute('aria-label',t('del'));
+    del.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+    del.onclick=()=>{S.marks=S.marks.filter(x=>x.id!==m.id);saveMarks();renderMarks();renderTicks();renderMgmt();
+      toast(t('deleted'),'info',{label:t('undo'),fn:()=>{S.marks.push(m);S.marks.sort((a,b)=>a.t-b.t);saveMarks();renderMarks();renderTicks();renderMgmt()}})};
+    r.append(tm,inp,del);row.appendChild(r);box.appendChild(row);
+  });
+}
+$('#bMAll').onclick=()=>{
+  const old=S.marks.slice();if(!old.length)return;
+  S.marks=[];saveMarks();renderMarks();renderTicks();renderMgmt();
+  toast(t('marksCleared'),'info',{label:t('undo'),fn:()=>{S.marks=old.slice();saveMarks();renderMarks();renderTicks();renderMgmt()}});
+};
+$('#bMSugg').onclick=()=>{S.sugg=[];saveSugg();renderSugg();renderTicks();renderMgmt()};
 function renderProjects(){
   const box=$('#plist');box.innerHTML='';
   if(!S.projects.length){const e=document.createElement('div');e.className='hint';e.textContent=t('noProjects');box.appendChild(e);return}
@@ -891,7 +922,7 @@ function openSheet(){
   $('#fAuto').style.display=AB?'':'none';$('#fTok').style.display=AB?'':'none';$('#hTok').style.display=AB?'':'none';
   try{if(AB){$('#sToken').value='';$('#sToken').placeholder=AB.hasToken()?'••••••••':'github_pat_…';const c=AB.lastCrash();const hc=$('#hCrash');hc.hidden=!c;hc.textContent=c?('Posledný pád: '+c.slice(0,400)):''}}catch(e){}
   try{if(AB)$('#sAuto').checked=AB.getAutoUpdate()}catch(e){}
-  renderProjects();sheet.classList.add('open');
+  renderProjects();renderMgmt();sheet.classList.add('open');
 }
 function closeSheet(){
   S.set.before=num($('#sBefore').value,15,0,300);S.set.after=num($('#sAfter').value,15,0,300);
