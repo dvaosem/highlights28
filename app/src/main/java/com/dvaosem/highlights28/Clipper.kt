@@ -28,8 +28,9 @@ object Clipper {
         startMs: Long,
         endMs: Long,
         outName: String,
+        sub: String = "",
         onProgress: (Int) -> Unit
-    ) = cutMany(ctx, src, listOf(startMs to endMs), outName, onProgress)
+    ) = cutMany(ctx, src, listOf(startMs to endMs), outName, sub, onProgress)
 
     /** Vystrihne viac úsekov a zlepí ich (v poradí) do jedného mp4. */
     fun cutMany(
@@ -37,6 +38,7 @@ object Clipper {
         src: Uri,
         ranges: List<Pair<Long, Long>>,
         outName: String,
+        sub: String = "",
         onProgress: (Int) -> Unit
     ): Uri {
         require(ranges.isNotEmpty()) { "no ranges" }
@@ -80,7 +82,7 @@ object Clipper {
                 put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
                 put(
                     MediaStore.Video.Media.RELATIVE_PATH,
-                    Environment.DIRECTORY_MOVIES + "/" + FOLDER
+                    Environment.DIRECTORY_MOVIES + "/" + FOLDER + (if (sub.isNotBlank()) "/$sub" else "")
                 )
                 put(MediaStore.Video.Media.IS_PENDING, 1)
             }

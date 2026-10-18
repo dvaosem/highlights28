@@ -65,6 +65,30 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 .tick{position:absolute;top:5px;width:3px;height:24px;margin-left:-1px;background:var(--amb);border-radius:2px;opacity:.9}
 .tick.sel{background:var(--acc)}
 .tick.sug{background:transparent;border:1px dashed var(--mut);width:5px;margin-left:-2px;opacity:.9}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.transport .ibtn.mk{flex:.8;background:var(--bg3)}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin-bottom:14px}
+.gt{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;padding:0;border:1px solid var(--line)}
+.gt video{width:100%;height:100%;object-fit:cover;pointer-events:none;display:block}
+.gt .gd{position:absolute;right:4px;bottom:4px;font-size:10px;background:rgba(0,0,0,.65);padding:1px 5px;border-radius:6px}
+.gt .gn{position:absolute;left:4px;top:4px;right:4px;font-size:10px;text-align:left;background:rgba(0,0,0,.55);padding:1px 5px;border-radius:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ghd{display:flex;align-items:center;gap:8px;margin:6px 0;font-family:var(--disp)}
+.ghd b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gplay{position:absolute;inset:0;background:#000;display:none;flex-direction:column;z-index:5}
+.gplay.on{display:flex}
+.gplay video{flex:1;min-height:0;width:100%;background:#000}
+.gbar{display:flex;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--bg)}
+.gbar .ghost{flex:1;min-height:44px}
+.onb{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:20px}
+.onb[hidden]{display:none}
+.onb .card{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:20px;max-width:380px;width:100%}
+.onb h3{margin:0 0 8px;font:800 20px var(--disp)}
+.onb p{margin:0 0 16px;color:var(--tx);line-height:1.5}
+.onb .dots{display:flex;gap:6px;justify-content:center;margin-bottom:14px}
+.onb .dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.onb .dots i.on{background:var(--acc)}
+.onb .btns{display:flex;gap:8px}
+.onb .btns>*{flex:1}
 .sugg{background:var(--bg2);border:1px dashed var(--line);border-radius:12px;padding:6px 8px;margin-bottom:8px}
 .sugg .h{display:flex;gap:6px;align-items:center;margin-bottom:4px;font-family:var(--disp)}
 .sugg .h span{flex:1}
@@ -184,7 +208,7 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
   .tick{top:3px;height:14px}
   .row.between{display:contents}
   #time{grid-area:time;font-size:9px}
-  #rates,#bBigM,#bSmM,#bSmP,#bBigP{display:none}
+  #rates,#bBigM,#bSmM,#bSmP,#bBigP,#bPrevM,#bNextM{display:none}
   .transport{display:contents;margin:0}
   .ctrl .ibtn,.transport .ibtn{height:28px;min-width:32px;padding:0 7px;border-radius:9px}
   #bPlay{grid-area:play}
@@ -201,6 +225,7 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 <header>
   <div class="logo">hl<b>28</b></div>
   <div class="vname" id="vname"></div>
+  <button class="ibtn" id="btnGal" data-ia="gallery" aria-label="Gallery"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
   <button class="ibtn" id="btnOpen" data-ia="open" aria-label="Open"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
   <button class="ibtn" id="btnSet" data-ia="settings" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -230,11 +255,13 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
         <button class="chip" id="bSpeed" aria-label="Speed">1×</button>
       </div>
       <div class="transport">
+        <button class="ibtn mk" id="bPrevM" data-ia="prevM" aria-label="Prev mark"><svg class="i" viewBox="0 0 24 24"><path d="M6 5v14M18 5l-9 7 9 7z"/></svg></button>
         <button class="ibtn" id="bBigM" aria-label="-big"></button>
         <button class="ibtn" id="bSmM" aria-label="-small"></button>
         <button class="ibtn play" id="bPlay" data-ia="play" aria-label="Play"></button>
         <button class="ibtn" id="bSmP" aria-label="+small"></button>
         <button class="ibtn" id="bBigP" aria-label="+big"></button>
+        <button class="ibtn mk" id="bNextM" data-ia="nextM" aria-label="Next mark"><svg class="i" viewBox="0 0 24 24"><path d="M18 5v14M6 5l9 7-9 7z"/></svg></button>
       </div>
       <button class="btn-main markbtn" id="bMark" data-ia="mark" aria-label="Mark"><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2 4 2 4H5"/></svg><span data-i="mark"></span></button>
       <div class="quick" id="quick" hidden></div>
@@ -248,6 +275,7 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
       <button class="chip" id="bAll" data-i="all"></button>
       <button class="chip" id="bNone" data-i="none"></button>
     </div>
+    <div id="tags" class="tags" hidden></div>
     <div id="sugg" class="sugg" hidden></div>
     <div id="list"></div>
     <div class="by">by <a href="https://dvaosem.com">dvaosem</a> · <span id="build"></span></div>
@@ -277,6 +305,7 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
       <div class="plist" id="plist"></div>
     </div>
     <div class="f"><label for="sLang" data-i="lang"></label><select id="sLang"><option value="sk">Slovenčina</option><option value="en">English</option></select></div>
+    <div class="f"><label for="sDelay" data-i="delay"></label><input type="number" id="sDelay" min="0" max="20" inputmode="numeric"></div>
     <div class="f"><label for="sBefore" data-i="before"></label><input type="number" id="sBefore" min="0" max="300" inputmode="numeric"></div>
     <div class="f"><label for="sAfter" data-i="after"></label><input type="number" id="sAfter" min="0" max="300" inputmode="numeric"></div>
     <div class="f"><label for="sSmall" data-i="stepSmall"></label><input type="number" id="sSmall" min="1" max="60" inputmode="numeric"></div>
@@ -293,12 +322,36 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
     <div class="f" id="fAuto"><label for="sAuto" data-i="autoUpd"></label><input type="checkbox" id="sAuto"></div>
     <div class="hint" data-i="hintBefore"></div>
     <div class="stack">
+      <button class="ghost" id="bBackup" data-i="backup"></button>
+      <button class="ghost" id="bRestore" data-i="restore"></button>
+      <button class="ghost" id="bTips" data-i="tips"></button>
       <button class="ghost" id="bCheckUpd" data-i="checkUpd"></button>
       <button class="btn-main" id="bClose" data-i="close"></button>
     </div>
   </div>
 </div>
 
+<div class="sheet" id="gal">
+  <div class="panel full" role="dialog" aria-modal="true">
+    <div class="xhead">
+      <h3 data-i="gallery"></h3>
+      <button class="ibtn" id="gClose" data-ia="close" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="xbody" id="gbody"></div>
+    <div class="gplay" id="gplay">
+      <video id="gv" controls playsinline></video>
+      <div class="gbar"><button class="ghost" id="gpClose" data-i="close"></button><button class="ghost" id="gpShare" data-i="share"></button><button class="ghost" id="gpDel" data-i="delClip"></button></div>
+    </div>
+  </div>
+</div>
+<div class="onb" id="onb" hidden>
+  <div class="card">
+    <h3 id="onbH"></h3>
+    <p id="onbP"></p>
+    <div class="dots" id="onbDots"></div>
+    <div class="btns"><button class="ghost" id="onbSkip" data-i="onbSkip"></button><button class="btn-main" id="onbNext"></button></div>
+  </div>
+</div>
 <div class="sheet" id="xsheet">
   <div class="panel full" role="dialog" aria-modal="true">
     <div class="xhead">
@@ -330,7 +383,7 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 const I18N={
 sk:{noVideo:'Otvor video zo zariadenia (mp4). Nič sa nenahráva.',open:'Otvoriť video',mark:'ZNAČKA',marks:'Značky',all:'Všetko',none:'Nič',
  settings:'Nastavenia',before:'Sekúnd pred značkou',after:'Sekúnd po značke',stepSmall:'Malý posun (s)',stepBig:'Veľký posun (s)',
- prefix:'Predvolený názov klipu',merge:'Zlúčiť prekrývajúce sa klipy',volKeys:'Hlasitosť: hore = značka, dole = −veľký posun',autoUpd:'Automaticky aktualizovať (Wi-Fi)',lang:'Jazyk',manageMarks:'Správa značiek ({0})',clearMarks:'Zmazať všetky',clearSugg:'Zmazať návrhy',noMarks:'Zatiaľ žiadne značky.',marksCleared:'Značky zmazané',suggest:'Navrhnúť',suggN:'Návrhy ({0})',acceptAll:'Prijať všetky',dismissAll:'Zahodiť',kindWhistle:'hvizd',kindNoise:'hluk',analyzing:'Analyzujem {0}%',noSugg:'Nič výrazné som nenašiel.',suggFound:'Nájdených návrhov: {0}',analyzeErr:'Analýza zlyhala ({0})',quickNames:'Rýchle názvy značiek',resetQ:'Predvolené',addQ:'+ Pridať',token:'GitHub kľúč',tokenHint:'Treba len ak je repozitár súkromný (token s právom Contents: read). Ukladá sa iba v telefóne.',resumed:'Pokračujem od {0}',share:'Zdieľať',recent:'Posledné projekty',
+ prefix:'Predvolený názov klipu',merge:'Zlúčiť prekrývajúce sa klipy',volKeys:'Hlasitosť: hore = značka, dole = −veľký posun',autoUpd:'Automaticky aktualizovať (Wi-Fi)',lang:'Jazyk',gallery:'Galéria',noClips:'Zatiaľ žiadne exportované klipy.',noProj:'Bez projektu',shareAll:'Zdieľať všetko',delClip:'Zmazať',delSure:'Naozaj zmazať?',showClips:'Zobraziť klipy',backup:'Uložiť zálohu',restore:'Načítať zálohu',backupSaved:'Záloha uložená',backupFail:'Záloha zlyhala',backupBad:'Neplatný súbor zálohy',restored:'Záloha načítaná',delay:'Oneskorenie reakcie (s)',prevM:'Predošlá značka',nextM:'Ďalšia značka',tips:'Ukázať tipy',onbNext:'Ďalej',onbSkip:'Preskočiť',onbDone:'Hotovo',clipsN:'{0} klipov',clipsN1:'{0} klip',clipsN2:'{0} klipy',onb:[['Otvor video','Ťukni na ikonu priečinka a vyber zápas z telefónu. Nič sa nenahráva. Každé video je projekt a ukladá sa samo.'],['Dávaj značky','Počas pozerania ťukni ZNAČKA. Hneď môžeš vybrať názov (Gól, Šanca…) alebo značku vrátiť cez Späť. V nastaveniach vieš dať oneskorenie reakcie.'],['Landscape','Otoč telefón: ťuk vľavo/vpravo = ±5 s, stred = play/pauza, dole tenká lišta. Ťuk na značku v slideri na ňu skočí.'],['Návrhy zo zvuku','Tlačidlo Navrhnúť nájde hvizdy a hlasné momenty. Návrhy potvrdíš ✓ alebo zahodíš.'],['Export a galéria','Export otvorí okno s názvami klipov. Hotové klipy nájdeš v galérii, v priečinku podľa projektu, a môžeš ich zdieľať.']],manageMarks:'Správa značiek ({0})',clearMarks:'Zmazať všetky',clearSugg:'Zmazať návrhy',noMarks:'Zatiaľ žiadne značky.',marksCleared:'Značky zmazané',suggest:'Navrhnúť',suggN:'Návrhy ({0})',acceptAll:'Prijať všetky',dismissAll:'Zahodiť',kindWhistle:'hvizd',kindNoise:'hluk',analyzing:'Analyzujem {0}%',noSugg:'Nič výrazné som nenašiel.',suggFound:'Nájdených návrhov: {0}',analyzeErr:'Analýza zlyhala ({0})',quickNames:'Rýchle názvy značiek',resetQ:'Predvolené',addQ:'+ Pridať',token:'GitHub kľúč',tokenHint:'Treba len ak je repozitár súkromný (token s právom Contents: read). Ukladá sa iba v telefóne.',resumed:'Pokračujem od {0}',share:'Zdieľať',recent:'Posledné projekty',
  hintBefore:'Pri každej značke môžeš sekundy pred/po zmeniť zvlášť. Nové nastavenie platí pre ďalšie značky.',
  copyFfmpeg:'Kopírovať ffmpeg príkazy',checkUpd:'Skontrolovať aktualizáciu',close:'Zavrieť',
  emptyList:'Zatiaľ žiadne značky. Pri sledovaní stlač ZNAČKA.',namePh:'Názov (voliteľné)',secBefore:'pred',secAfter:'po',
@@ -345,7 +398,7 @@ sk:{noVideo:'Otvor video zo zariadenia (mp4). Nič sa nenahráva.',open:'Otvori�
  helpMark:'Značka pri {0}'},
 en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Open video',mark:'MARK',marks:'Marks',all:'All',none:'None',
  settings:'Settings',before:'Seconds before mark',after:'Seconds after mark',stepSmall:'Small skip (s)',stepBig:'Big skip (s)',
- prefix:'Default clip name',merge:'Merge overlapping clips',volKeys:'Volume: up = mark, down = −big skip',autoUpd:'Auto-update (Wi-Fi)',lang:'Language',manageMarks:'Manage marks ({0})',clearMarks:'Delete all',clearSugg:'Clear suggestions',noMarks:'No marks yet.',marksCleared:'Marks deleted',suggest:'Suggest',suggN:'Suggestions ({0})',acceptAll:'Accept all',dismissAll:'Dismiss',kindWhistle:'whistle',kindNoise:'noise',analyzing:'Analyzing {0}%',noSugg:'Nothing stood out.',suggFound:'Suggestions found: {0}',analyzeErr:'Analysis failed ({0})',quickNames:'Quick mark names',resetQ:'Defaults',addQ:'+ Add',token:'GitHub token',tokenHint:'Only needed if the repository is private (token with Contents: read). Stored on this phone only.',resumed:'Resuming at {0}',share:'Share',recent:'Recent projects',
+ prefix:'Default clip name',merge:'Merge overlapping clips',volKeys:'Volume: up = mark, down = −big skip',autoUpd:'Auto-update (Wi-Fi)',lang:'Language',gallery:'Gallery',noClips:'No exported clips yet.',noProj:'No project',shareAll:'Share all',delClip:'Delete',delSure:'Really delete?',showClips:'Show clips',backup:'Save backup',restore:'Restore backup',backupSaved:'Backup saved',backupFail:'Backup failed',backupBad:'Invalid backup file',restored:'Backup restored',delay:'Reaction delay (s)',prevM:'Previous mark',nextM:'Next mark',tips:'Show tips',onbNext:'Next',onbSkip:'Skip',onbDone:'Done',clipsN:'{0} clips',clipsN1:'{0} clip',clipsN2:'{0} clips',onb:[['Open a video','Tap the folder icon and pick a match from your phone. Nothing is uploaded. Every video is a project and saves itself.'],['Add marks','While watching tap MARK. Pick a name (Goal, Chance…) right away or undo the mark. Set a reaction delay in settings.'],['Landscape','Rotate the phone: tap left/right = ±5 s, centre = play/pause, thin bar at the bottom. Tap a mark on the slider to jump to it.'],['Audio suggestions','The Suggest button finds whistles and loud moments. Confirm with ✓ or dismiss.'],['Export and gallery','Export opens a window with clip names. Finished clips are in the gallery, in a folder per project, ready to share.']],manageMarks:'Manage marks ({0})',clearMarks:'Delete all',clearSugg:'Clear suggestions',noMarks:'No marks yet.',marksCleared:'Marks deleted',suggest:'Suggest',suggN:'Suggestions ({0})',acceptAll:'Accept all',dismissAll:'Dismiss',kindWhistle:'whistle',kindNoise:'noise',analyzing:'Analyzing {0}%',noSugg:'Nothing stood out.',suggFound:'Suggestions found: {0}',analyzeErr:'Analysis failed ({0})',quickNames:'Quick mark names',resetQ:'Defaults',addQ:'+ Add',token:'GitHub token',tokenHint:'Only needed if the repository is private (token with Contents: read). Stored on this phone only.',resumed:'Resuming at {0}',share:'Share',recent:'Recent projects',
  hintBefore:'You can change seconds before/after per mark. New values apply to future marks.',
  copyFfmpeg:'Copy ffmpeg commands',checkUpd:'Check for update',close:'Close',
  emptyList:'No marks yet. Press MARK while watching.',namePh:'Name (optional)',secBefore:'before',secAfter:'after',
@@ -359,7 +412,7 @@ en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Op
  q:['Goal','Chance','Save','Foul'],preview:'Play clip',del:'Delete',jump:'Jump to mark',sel:'Select',
  helpMark:'Mark at {0}'}
 };
-const DEF={quick:null,before:15,after:15,small:5,big:10,merge:false,prefix:'zapas',mode:'separate'};
+const DEF={quick:null,delay:0,before:15,after:15,small:5,big:10,merge:false,prefix:'zapas',mode:'separate'};
 
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s);
@@ -566,7 +619,7 @@ $('#bPlay').onclick=togglePlay;
 let quickTimer=null;
 function addMark(){
   if(!S.video||!isFinite(v.duration)||!v.duration)return toast(t('noVideoToast'),'warn');
-  const m={id:S.nextId++,t:+v.currentTime.toFixed(2),name:'',before:S.set.before,after:S.set.after,sel:true};
+  const m={id:S.nextId++,t:+Math.max(0,v.currentTime-(S.set.delay||0)).toFixed(2),name:'',before:S.set.before,after:S.set.after,sel:true};
   S.marks.push(m);S.marks.sort((a,b)=>a.t-b.t);
   saveMarks();S.lastMark=m.id;renderMarks(true);renderTicks();showQuick();
   if(AB&&AB.vibrate)AB.vibrate(35);else if(navigator.vibrate)navigator.vibrate(30);
@@ -646,6 +699,128 @@ window.onAnalyzeDone=(list,err)=>{
   saveSugg();renderSugg();renderTicks();
   toast(S.sugg.length?t('suggFound',S.sugg.length):t('noSugg'),S.sugg.length?'ok':'info');
 };
+/* ---------- predošlá/ďalšia značka, tagy ---------- */
+function markStart(m){return Math.max(0,m.t-3)}
+$('#bNextM').onclick=()=>{
+  const c=v.currentTime,m=S.marks.find(x=>markStart(x)>c+0.5);
+  if(m)seekTo(markStart(m));
+};
+$('#bPrevM').onclick=()=>{
+  const c=v.currentTime;let m=null;
+  S.marks.forEach(x=>{if(markStart(x)<c-1)m=x});
+  if(m)seekTo(markStart(m));
+};
+function renderTags(){
+  const box=$('#tags');if(!box)return;box.innerHTML='';
+  const names={};S.marks.forEach(m=>{const n=(m.name||'').trim();if(n)names[n]=(names[n]||0)+1});
+  const keys=Object.keys(names);box.hidden=!keys.length;
+  keys.forEach(n=>{
+    const b=document.createElement('button');
+    const mine=S.marks.filter(m=>(m.name||'').trim()===n);
+    const on=mine.every(m=>m.sel)&&S.marks.filter(m=>m.sel).length===mine.length;
+    b.className='chip'+(on?' on':'');b.textContent=n+' · '+names[n];
+    b.onclick=()=>{S.marks.forEach(m=>{m.sel=(m.name||'').trim()===n});saveMarks();renderMarks();renderTicks()};
+    box.appendChild(b);
+  });
+}
+
+/* ---------- galéria exportovaných klipov ---------- */
+const gal=$('#gal');let galCur=null,delArm=0;
+function fmtDur(ms){const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function openGallery(folder){
+  if(!AB||!AB.listClips)return toast(t('onlyApp'),'warn');
+  v.pause();$('#toasts').innerHTML='';renderGallery(folder);gal.classList.add('open');
+}
+function renderGallery(focus){
+  let list=[];try{list=JSON.parse(AB.listClips())}catch(e){}
+  const box=$('#gbody');box.innerHTML='';
+  if(!list.length){const d=document.createElement('div');d.className='hint';d.textContent=t('noClips');box.appendChild(d);return}
+  const groups=new Map();
+  list.forEach(c=>{if(!groups.has(c.folder))groups.set(c.folder,[]);groups.get(c.folder).push(c)});
+  let target=null;
+  groups.forEach((items,folder)=>{
+    const h=document.createElement('div');h.className='ghd';
+    const b=document.createElement('b');b.textContent=(folder||t('noProj'))+' · '+t(items.length===1?'clipsN1':(items.length<5&&S.lang==='sk'?'clipsN2':'clipsN'),items.length);
+    const sh=document.createElement('button');sh.className='chip';sh.textContent=t('shareAll');
+    sh.onclick=()=>AB.shareUris(JSON.stringify(items.map(i=>i.uri)));
+    h.append(b,sh);box.appendChild(h);
+    if(focus!==undefined&&focus===folder)target=h;
+    const g=document.createElement('div');g.className='ggrid';
+    items.forEach(c=>{
+      const tile=document.createElement('button');tile.className='gt';
+      const vid=document.createElement('video');vid.muted=true;vid.preload='metadata';vid.playsInline=true;
+      vid.src='video?u='+encodeURIComponent(c.uri)+'#t=0.1';
+      const n=document.createElement('span');n.className='gn';n.textContent=c.name.replace(/\.mp4$/i,'');
+      const d=document.createElement('span');d.className='gd';d.textContent=fmtDur(c.dur);
+      tile.append(vid,n,d);tile.onclick=()=>openPlayer(c);g.appendChild(tile);
+    });
+    box.appendChild(g);
+  });
+  if(target)setTimeout(()=>target.scrollIntoView({block:'start'}),50);
+}
+function openPlayer(c){
+  galCur=c;delArm=0;$('#gpDel').textContent=t('delClip');
+  const gv=$('#gv');gv.src='video?u='+encodeURIComponent(c.uri);
+  $('#gplay').classList.add('on');gv.play().catch(()=>{});
+}
+function closePlayer(){
+  const gv=$('#gv');gv.pause();gv.removeAttribute('src');gv.load();
+  $('#gplay').classList.remove('on');galCur=null;
+}
+$('#gpClose').onclick=closePlayer;
+$('#gpShare').onclick=()=>{if(galCur)AB.shareUris(JSON.stringify([galCur.uri]))};
+$('#gpDel').onclick=()=>{
+  if(!galCur)return;
+  if(Date.now()-delArm>3000){delArm=Date.now();$('#gpDel').textContent=t('delSure');return}
+  const ok=AB.deleteClip(galCur.uri);closePlayer();renderGallery();
+  if(!ok)toast(t('analyzeErr','delete'),'err');
+};
+$('#gClose').onclick=()=>{if($('#gplay').classList.contains('on'))closePlayer();gal.classList.remove('open')};
+$('#btnGal').onclick=()=>openGallery();
+
+/* ---------- záloha ---------- */
+function backupJson(){
+  const o={v:1,ts:Date.now(),data:{}};
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('h28:'))o.data[k]=localStorage.getItem(k)}}catch(e){}
+  return JSON.stringify(o);
+}
+$('#bBackup').onclick=()=>{
+  if(!AB)return toast(t('onlyApp'),'warn');
+  const d=new Date().toISOString().slice(0,10);
+  AB.saveFile('highlights28-zaloha-'+d+'.json',backupJson());
+};
+window.onBackupSaved=ok=>toast(ok?t('backupSaved'):t('backupFail'),ok?'ok':'err');
+$('#bRestore').onclick=()=>{if(!AB)return toast(t('onlyApp'),'warn');AB.pickBackup()};
+window.onBackupLoaded=txt=>{
+  try{
+    const o=JSON.parse(txt);if(!o||!o.data)throw new Error('bad');
+    const keep=['h28:last','h28:lang','h28:onb'];
+    Object.keys(o.data).forEach(k=>{
+      if(!k.startsWith('h28:')||keep.includes(k))return;
+      if(k==='h28:projects'){
+        const cur=ls.get('h28:projects',[]),inc=JSON.parse(o.data[k]||'[]');
+        inc.forEach(p=>{if(!cur.some(x=>x.id===p.id||x.uri===p.uri))cur.push(p)});
+        localStorage.setItem(k,JSON.stringify(cur));
+      }else localStorage.setItem(k,o.data[k]);
+    });
+    toast(t('restored'),'ok');setTimeout(()=>location.reload(),700);
+  }catch(e){toast(t('backupBad'),'err')}
+};
+
+/* ---------- úvodné tipy ---------- */
+let onbI=0;
+function showOnb(){onbI=0;renderOnb();$('#onb').hidden=false}
+function renderOnb(){
+  const L=t('onb');
+  $('#onbH').textContent=L[onbI][0];$('#onbP').textContent=L[onbI][1];
+  const d=$('#onbDots');d.innerHTML='';L.forEach((_,i)=>{const e=document.createElement('i');if(i===onbI)e.className='on';d.appendChild(e)});
+  $('#onbNext').textContent=t(onbI===L.length-1?'onbDone':'onbNext');
+}
+function closeOnb(){$('#onb').hidden=true;ls.set('h28:onb',1)}
+$('#onbNext').onclick=()=>{if(onbI>=t('onb').length-1)closeOnb();else{onbI++;renderOnb()}};
+$('#onbSkip').onclick=closeOnb;
+$('#bTips').onclick=()=>{closeSheet();showOnb()};
+
 function delMark(m){
   S.marks=S.marks.filter(x=>x.id!==m.id);saveMarks();renderMarks();renderTicks();
   toast(t('deleted'),'info',{label:t('undo'),fn:()=>{S.marks.push(m);S.marks.sort((a,b)=>a.t-b.t);saveMarks();renderMarks();renderTicks()}});
@@ -663,6 +838,7 @@ function mkNum(val,onchg,label){
   i.oninput=()=>{onchg(num(i.value,0,0,300))};return i;
 }
 function renderMarks(scrollNew){
+  renderTags();
   const list=$('#list');list.innerHTML='';
   $('#cnt').textContent=S.marks.length?'('+S.marks.length+')':'';
   if(!S.marks.length){
@@ -798,7 +974,7 @@ function startExport(){
   // v režime jedného videa sa prekrývajúce sa úseky vždy zlúčia (inak by sa dej opakoval)
   const clips=buildClips(sel,single);
   const name=single?singleName(sel.length):'';
-  const r=AB.startExport(JSON.stringify({src:S.video.uri,mode:single?'single':'separate',name,
+  const r=AB.startExport(JSON.stringify({src:S.video.uri,project:S.proj?S.proj.name:'',mode:single?'single':'separate',name,
     clips:clips.map(c=>({name:c.name,startMs:c.startMs,endMs:c.endMs}))}));
   if(r!=='ok')return toast(t('exportFail',r),'err');
   S.exp={state:'running',i:1,n:single?1:clips.length,name:single?name:clips[0].name,pct:0};
@@ -812,7 +988,7 @@ window.onExportProgress=s=>{
   const prev=S.exp&&S.exp.state;S.exp=s;renderExport();
   if(prev!=='running')return;
   if(s.state==='done'){
-    toast(s.failed?t('expDoneF',s.ok,s.failed,s.folder):t('expDone',s.ok,s.folder),s.failed?'warn':'ok',(AB&&AB.shareExport&&s.ok)?{label:t('share'),fn:()=>AB.shareExport()}:undefined);
+    toast(s.failed?t('expDoneF',s.ok,s.failed,s.folder):t('expDone',s.ok,s.folder),s.failed?'warn':'ok',(AB&&AB.listClips&&s.ok)?{label:t('showClips'),fn:()=>openGallery((s.folder||'').replace(/^Movies\/Highlights28\/?/,''))}:undefined);
   }else if(s.state==='error'){toast(t('expErr',s.error||'?'),'err')}
 };
 document.addEventListener('visibilitychange',()=>{
@@ -908,7 +1084,7 @@ $('#bNewProj').onclick=()=>{closeSheet();openVideo()};
 const sheet=$('#sheet');
 function openSheet(){
   $('#sBefore').value=S.set.before;$('#sAfter').value=S.set.after;$('#sSmall').value=S.set.small;$('#sBig').value=S.set.big;
-  $('#sPrefix').value=S.set.prefix;$('#sMerge').checked=S.set.merge;
+  $('#sPrefix').value=S.set.prefix;$('#sMerge').checked=S.set.merge;$('#sDelay').value=S.set.delay||0;
   $('#bCheckUpd').style.display=AB?'':'none';
   $('#fAuto').style.display=AB?'':'none';$('#fTok').style.display=AB?'':'none';$('#hTok').style.display=AB?'':'none';
   try{if(AB){$('#sToken').value='';$('#sToken').placeholder=AB.hasToken()?'••••••••':'github_pat_…';const c=AB.lastCrash();const hc=$('#hCrash');hc.hidden=!c;hc.textContent=c?('Posledný pád: '+c.slice(0,400)):''}}catch(e){}
@@ -918,7 +1094,7 @@ function openSheet(){
 function closeSheet(){
   S.set.before=num($('#sBefore').value,15,0,300);S.set.after=num($('#sAfter').value,15,0,300);
   S.set.small=num($('#sSmall').value,5,1,60);S.set.big=num($('#sBig').value,10,1,120);
-  S.set.prefix=slug($('#sPrefix').value)||'zapas';S.set.merge=$('#sMerge').checked;
+  S.set.prefix=slug($('#sPrefix').value)||'zapas';S.set.merge=$('#sMerge').checked;S.set.delay=num($('#sDelay').value,0,0,20);
   {const q=QE.map(x=>x.trim()).filter(Boolean).slice(0,8);S.set.quick=q.length&&q.join()!==t('q').join()?q:null}
   ls.set('h28:set',S.set);
   try{if(AB){AB.setAutoUpdate($('#sAuto').checked);const tk=$('#sToken').value.trim();if(tk){AB.setToken(tk);AB.checkUpdate(true)}}}catch(e){}
@@ -926,7 +1102,7 @@ function closeSheet(){
 }
 $('#btnSet').onclick=openSheet;$('#bClose').onclick=closeSheet;
 sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
-window.h28Back=()=>{if(xs.classList.contains('open')){closeX();return true}if(sheet.classList.contains('open')){closeSheet();return true}return false};
+window.h28Back=()=>{if(!$('#onb').hidden){$('#onb').hidden=true;ls.set('h28:onb',1);return true}if($('#gplay').classList.contains('on')){closePlayer();return true}if(gal.classList.contains('open')){gal.classList.remove('open');return true}if(xs.classList.contains('open')){closeX();return true}if(sheet.classList.contains('open')){closeSheet();return true}return false};
 
 /* ---------- misc wiring ---------- */
 $('#btnOpen').onclick=openVideo;$('#btnOpen2').onclick=openVideo;
@@ -937,6 +1113,7 @@ LAND.addEventListener('change',syncImmersive);
 
 /* ---------- init ---------- */
 applyLang();updatePlay();setHasVideo(false);syncImmersive();
+if(!ls.get('h28:onb',0))showOnb();
 if(AB){
   try{
     $('#build').textContent=t('build',AB.getAppBuild());

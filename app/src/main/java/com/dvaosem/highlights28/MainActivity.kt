@@ -9,7 +9,9 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
 import android.provider.OpenableColumns
+import org.json.JSONArray
 import android.provider.Settings
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
@@ -34,6 +36,8 @@ class MainActivity : Activity() {
     companion object {
         private const val REQ_PICK = 1
         private const val REQ_NOTIF = 2
+        private const val REQ_SAVE = 3
+        private const val REQ_BACKUP = 4
 
         @Volatile
         var foreground = false
@@ -45,6 +49,7 @@ class MainActivity : Activity() {
     private val allowed: MutableSet<String> = Collections.synchronizedSet(HashSet())
 
     private var server: LocalServer? = null
+    private var pendingSave: String? = null
 
     @Volatile
     private var updateUrl: String? = null
@@ -134,6 +139,32 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_SAVE) {
+            val u = data?.data
+            val txt = pendingSave
+            pendingSave = null
+            var ok = false
+            if (resultCode == RESULT_OK && u != null && txt != null) {
+                try {
+                    contentResolver.openOutputStream(u, "wt")?.use { it.write(txt.toByteArray(Charsets.UTF_8)) }
+                    ok = true
+                } catch (_: Exception) {
+                }
+            }
+            js("window.onBackupSaved&&window.onBackupSaved($ok)")
+            return
+        }
+        if (requestCode == REQ_BACKUP) {
+            val u = data?.data ?: return
+            if (resultCode != RESULT_OK) return
+            try {
+                val txt = contentResolver.openInputStream(u)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: ""
+                js("window.onBackupLoaded&&window.onBackupLoaded(${JSONObject.quote(txt)})")
+            } catch (_: Exception) {
+                js("window.onBackupLoaded&&window.onBackupLoaded('')")
+            }
+            return
+        }
         if (requestCode != REQ_PICK || resultCode != RESULT_OK) return
         val uri = data?.data ?: return
         try {
@@ -268,10 +299,96 @@ class MainActivity : Activity() {
             }
         }
 
+        /** Zoznam exportovaných klipov (Movies/Highlights28 vrátane podpriečinkov) ako JSON. */
+        @JavascriptInterface
+        fun listClips(): String {
+            val arr = JSONArray()
+            try {
+                val M = MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+                val proj = arrayOf(
+                    MediaStore.Video.Media._ID, MediaStore.Video.Media.DISPLAY_NAME,
+                    MediaStore.Video.Media.RELATIVE_PATH, MediaStore.Video.Media.SIZE,
+                    MediaStore.Video.Media.DURATION, MediaStore.Video.Media.DATE_ADDED
+                )
+                val sel = "${MediaStore.Video.Media.RELATIVE_PATH} LIKE ? AND ${MediaStore.MediaColumns.IS_PENDING}=0"
+                contentResolver.query(
+                    M, proj, sel, arrayOf("Movies/${Clipper.FOLDER}%"),
+                    "${MediaStore.Video.Media.DATE_ADDED} DESC"
+                )?.use { c ->
+                    c.moveToPosition(-1)
+                    while (c.moveToNext()) {
+                        val uri = android.content.ContentUris.withAppendedId(M, c.getLong(0))
+                        allowed.add(uri.toString())
+                        val path = (c.getString(2) ?: "").removePrefix("Movies/${Clipper.FOLDER}").trim('/')
+                        arr.put(
+                            JSONObject().put("uri", uri.toString()).put("name", c.getString(1) ?: "")
+                                .put("folder", path).put("size", c.getLong(3)).put("dur", c.getLong(4))
+                                .put("ts", c.getLong(5))
+                        )
+                    }
+                }
+            } catch (_: Exception) {
+            }
+            return arr.toString()
+        }
+
+        @JavascriptInterface
+        fun deleteClip(uriStr: String): Boolean {
+            if (!allowed.contains(uriStr)) return false
+            return try {
+                val ok = contentResolver.delete(Uri.parse(uriStr), null, null) > 0
+                if (ok) allowed.remove(uriStr)
+                ok
+            } catch (_: Exception) {
+                false
+            }
+        }
+
+        /** Zdieľa zoznam klipov (JSON pole URI). */
+        @JavascriptInterface
+        fun shareUris(json: String) {
+            val a = JSONArray(json)
+            val uris = ArrayList<Uri>()
+            for (i in 0 until a.length()) {
+                val s = a.getString(i)
+                if (allowed.contains(s)) uris.add(Uri.parse(s))
+            }
+            doShare(uris)
+        }
+
+        @JavascriptInterface
+        fun saveFile(name: String, text: String) {
+            pendingSave = text
+            runOnUiThread {
+                val i = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "application/json"
+                    putExtra(Intent.EXTRA_TITLE, name)
+                }
+                @Suppress("DEPRECATION")
+                startActivityForResult(i, REQ_SAVE)
+            }
+        }
+
+        @JavascriptInterface
+        fun pickBackup() {
+            runOnUiThread {
+                val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "*/*"
+                }
+                @Suppress("DEPRECATION")
+                startActivityForResult(i, REQ_BACKUP)
+            }
+        }
+
         /** Zdieľa klipy z posledného exportu. */
         @JavascriptInterface
         fun shareExport() {
-            val uris = ArrayList<Uri>(ExportService.outputs.map { Uri.parse(it) })
+            doShare(ArrayList<Uri>(ExportService.outputs.map { Uri.parse(it) }))
+        }
+
+        private fun doShare(uris: ArrayList<Uri>) {
             if (uris.isEmpty()) return
             runOnUiThread {
                 val i = if (uris.size == 1)

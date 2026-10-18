@@ -35,6 +35,9 @@ class ExportService : Service() {
         val outputs: MutableList<String> = java.util.Collections.synchronizedList(ArrayList())
     }
 
+    @Volatile
+    private var sub = ""
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -66,6 +69,8 @@ class ExportService : Service() {
             val root = JSONObject(json)
             val src = Uri.parse(root.getString("src"))
             val clips = root.getJSONArray("clips")
+            val proj = root.optString("project", "")
+            sub = if (proj.isNotBlank()) safeName(proj) else ""
 
             if (root.optString("mode", "separate") == "single") {
                 // všetky vybrané úseky do jedného videa
@@ -78,7 +83,7 @@ class ExportService : Service() {
                 var lastPct = -1
                 emit(state("running", 1, 1, name, 0, ok, failed, ""))
                 try {
-                    outputs.add(Clipper.cutMany(this, src, ranges, name) { pct ->
+                    outputs.add(Clipper.cutMany(this, src, ranges, name, sub) { pct ->
                         if (pct != lastPct && (pct == 100 || pct % 5 == 0)) {
                             lastPct = pct
                             emit(state("running", 1, 1, name, pct, ok, failed, ""))
@@ -98,7 +103,7 @@ class ExportService : Service() {
                     emit(state("running", i + 1, n, name, 0, ok, failed, ""))
                     try {
                         outputs.add(Clipper.cut(
-                            this, src, c.getLong("startMs"), c.getLong("endMs"), name
+                            this, src, c.getLong("startMs"), c.getLong("endMs"), name, sub
                         ) { pct ->
                             if (pct != lastPct && (pct == 100 || pct % 5 == 0)) {
                                 lastPct = pct
@@ -133,7 +138,7 @@ class ExportService : Service() {
         put("ok", ok)
         put("failed", failed)
         put("error", error)
-        put("folder", "Movies/${Clipper.FOLDER}")
+        put("folder", "Movies/${Clipper.FOLDER}" + (if (sub.isNotEmpty()) "/$sub" else ""))
     }.toString()
 
     private fun emit(s: String) {
