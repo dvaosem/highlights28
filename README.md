@@ -21,6 +21,7 @@ by [dvaosem](https://dvaosem.com)
 - **Navrhnúť** značky zo zvuku (hvizd, hlasné úseky): lokálna analýza, návrhy potvrdíš alebo zahodíš
 - **Galéria** exportovaných klipov (priečinok Movies/Highlights28/<projekt>), prehrávanie, zdieľanie, mazanie
 - Záloha a obnova značiek a projektov do súboru, úvodné tipy, oneskorenie reakcie, predošlá/ďalšia značka, výber značiek podľa názvu
+- Galéria: priečinky podľa projektov, premenovanie klipu, **úprava klipu** (orez a priblíženie; bez priblíženia aj bezstratne), v landscape ťah hore/dole = hlasitosť
 - Samoaktualizácia z GitHub Releases: kontrola na pozadí každých ~6 h (Wi-Fi), v Nastaveniach sa dá vypnúť. Prvá aktualizácia cez appku si vypýta potvrdenie, ďalšie idú bez neho (Android 12+), a len keď appka nie je otvorená
 - Pokračovanie od posledného času v projekte, tap na značku v slideri skočí na ňu, rýchle typy aj v landscape, vibrácia pri značke, zdieľanie klipov po exporte
 

@@ -22,6 +22,34 @@ object Clipper {
     const val FOLDER = "Highlights28"
     private const val BUF_SIZE = 4 * 1024 * 1024
 
+    /** Bezpečný názov súboru/priečinka. */
+    fun safe(raw: String): String =
+        raw.replace(Regex("[^\\p{L}\\p{N}_-]+"), "_").trim('_').take(80).ifEmpty { "klip" }
+
+    /** Uloží hotový súbor do Movies/Highlights28/<sub>/<name>.mp4 a vráti jeho URI. */
+    fun saveToMediaStore(ctx: Context, file: java.io.File, name: String, sub: String): Uri {
+        val resolver = ctx.contentResolver
+        val values = ContentValues().apply {
+            put(MediaStore.Video.Media.DISPLAY_NAME, "$name.mp4")
+            put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+            put(
+                MediaStore.Video.Media.RELATIVE_PATH,
+                Environment.DIRECTORY_MOVIES + "/" + FOLDER + (if (sub.isNotBlank()) "/$sub" else "")
+            )
+            put(MediaStore.Video.Media.IS_PENDING, 1)
+        }
+        val uri = resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)
+            ?: throw IllegalStateException("cannot create output")
+        try {
+            resolver.openOutputStream(uri)!!.use { o -> file.inputStream().use { it.copyTo(o) } }
+            resolver.update(uri, ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }, null, null)
+        } catch (e: Exception) {
+            try { resolver.delete(uri, null, null) } catch (_: Exception) {}
+            throw e
+        }
+        return uri
+    }
+
     fun cut(
         ctx: Context,
         src: Uri,

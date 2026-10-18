@@ -333,6 +333,78 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun renameClip(uriStr: String, newName: String): Boolean {
+            if (!allowed.contains(uriStr)) return false
+            return try {
+                val v = android.content.ContentValues().apply {
+                    put(MediaStore.Video.Media.DISPLAY_NAME, Clipper.safe(newName) + ".mp4")
+                }
+                contentResolver.update(Uri.parse(uriStr), v, null, null) > 0
+            } catch (_: Exception) {
+                false
+            }
+        }
+
+        @Volatile
+        private var editing = false
+
+        /** Úprava klipu: {src, start, end, zoom, cx, cy, name, folder, precise}. Výsledok cez window.onEditDone(json). */
+        @JavascriptInterface
+        fun editClip(json: String): String {
+            val o = JSONObject(json)
+            val src = o.getString("src")
+            if (!allowed.contains(src)) return "forbidden"
+            if (editing) return "busy"
+            editing = true
+            Thread {
+                var tmp: File? = null
+                try {
+                    val srcUri = Uri.parse(src)
+                    val start = o.getLong("start")
+                    val end = o.getLong("end")
+                    val zoom = o.optDouble("zoom", 1.0).toFloat()
+                    val name = Clipper.safe(o.optString("name", "klip_edit"))
+                    val sub = o.optString("folder", "").let { if (it.isBlank()) "" else Clipper.safe(it) }
+                    val out: Uri
+                    if (!o.optBoolean("precise", false) && zoom <= 1.001f) {
+                        out = Clipper.cut(this@MainActivity, srcUri, start, end, name, sub) { p ->
+                            js("window.onEditProgress&&window.onEditProgress($p)")
+                        }
+                    } else {
+                        tmp = File(cacheDir, "edit_tmp.mp4").also { it.delete() }
+                        VideoEditor.edit(
+                            this@MainActivity, srcUri, start, end, zoom,
+                            o.optDouble("cx", 0.5).toFloat(), o.optDouble("cy", 0.5).toFloat(), tmp
+                        ) { p -> js("window.onEditProgress&&window.onEditProgress($p)") }
+                        out = Clipper.saveToMediaStore(this@MainActivity, tmp, name, sub)
+                    }
+                    allowed.add(out.toString())
+                    js("window.onEditDone&&window.onEditDone(${JSONObject().put("ok", true).put("uri", out.toString()).put("name", name)})")
+                } catch (e: Throwable) {
+                    js("window.onEditDone&&window.onEditDone(${JSONObject().put("ok", false).put("error", e.message ?: e.javaClass.simpleName)})")
+                } finally {
+                    tmp?.delete()
+                    editing = false
+                }
+            }.start()
+            return "ok"
+        }
+
+        @JavascriptInterface
+        fun getVolume(): Float {
+            val am = getSystemService(android.media.AudioManager::class.java)
+            val max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)
+            return if (max > 0) am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC).toFloat() / max else 0f
+        }
+
+        @JavascriptInterface
+        fun setVolume(f: Float) {
+            val am = getSystemService(android.media.AudioManager::class.java)
+            val max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)
+            am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, Math.round(f.coerceIn(0f, 1f) * max), 0)
+        }
+
+        @JavascriptInterface
         fun deleteClip(uriStr: String): Boolean {
             if (!allowed.contains(uriStr)) return false
             return try {
