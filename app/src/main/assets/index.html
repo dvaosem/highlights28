@@ -51,24 +51,24 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-t
   .vwrap{max-height:none!important;height:100%!important;width:100%;aspect-ratio:auto!important;border-radius:0;margin:0}
   /* jeden tenký riadok úplne dole: play | čas | slider | rýchlosť | značka */
   .ctrl{position:fixed;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));
-    bottom:max(2px,env(safe-area-inset-bottom));margin:0;z-index:5;
+    bottom:max(0px,env(safe-area-inset-bottom));margin:0;z-index:5;border:0;box-shadow:none;
     display:grid;grid-template-columns:auto auto 1fr auto auto;grid-template-areas:"play time seek speed mark";
-    align-items:center;gap:6px;padding:1px 6px;border-radius:12px;background:rgba(39,38,35,.4)}
-  .seek{grid-area:seek;height:24px}
-  .seek input{height:24px}
-  .seek input::-webkit-slider-thumb{width:14px;height:14px;margin-top:-4px;box-shadow:0 0 0 3px rgba(232,230,220,.18)}
+    align-items:center;gap:6px;padding:0 6px;border-radius:10px;background:rgba(20,20,19,.38)}
+  .seek{grid-area:seek;height:20px}
+  .seek input{height:20px}
+  .seek input::-webkit-slider-thumb{width:12px;height:12px;margin-top:-4px;box-shadow:0 0 0 3px rgba(232,230,220,.18)}
   .seek input::-webkit-slider-runnable-track{height:4px}
-  .tick{top:4px;height:16px}
+  .tick{top:3px;height:14px}
   .row.between{display:contents}
-  #time{grid-area:time;font-size:10px}
+  #time{grid-area:time;font-size:9px}
   #rates,#bBigM,#bSmM,#bSmP,#bBigP{display:none}
   .transport{display:contents;margin:0}
-  .ctrl .ibtn,.transport .ibtn{height:30px;min-width:36px;padding:0 8px;border-radius:10px}
+  .ctrl .ibtn,.transport .ibtn{height:24px;min-width:30px;padding:0 6px;border-radius:8px}
   #bPlay{grid-area:play}
-  #bMark{grid-area:mark;width:auto;min-height:30px;height:30px;padding:0 10px;font-size:11px;box-shadow:none;border-radius:10px}
-  #bMark svg{width:14px;height:14px}
-  #bSpeed{grid-area:speed;display:inline-flex;align-items:center;justify-content:center;min-height:30px;min-width:40px;font-size:10px;padding:0 8px}
-  #toasts{bottom:44px}
+  #bMark{grid-area:mark;width:auto;min-height:24px;height:24px;padding:0 9px;font-size:10px;box-shadow:none;border-radius:8px}
+  #bMark svg{width:12px;height:12px}
+  #bSpeed{grid-area:speed;display:inline-flex;align-items:center;justify-content:center;min-height:24px;min-width:34px;font-size:10px;padding:0 6px}
+  #toasts{bottom:34px}
 }
 
 /* video */
