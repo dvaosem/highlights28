@@ -33,10 +33,19 @@ jobs:
       - name: Rename APK
         run: cp app/build/outputs/apk/debug/app-debug.apk highlights28.apk
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build PWA (iOS / web)
+        run: |
+          pwa/build.sh "${GITHUB_RUN_NUMBER}"
+          (cd dist-pwa && zip -qr ../highlights28-pwa.zip .)
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "build-${GITHUB_RUN_NUMBER}" highlights28.apk \
+          gh release create "build-${GITHUB_RUN_NUMBER}" highlights28.apk highlights28-pwa.zip \
             --title "Highlights28 build ${GITHUB_RUN_NUMBER}" \
             --notes "Auto build ${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})"

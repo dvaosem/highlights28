@@ -59,3 +59,11 @@ UI je súčasťou APK, takže zmena UI = nový build (push do `main`).
 - Pri 4× rýchlosti môže video trhať (záleží na zariadení a kodeku).
 - Projekt sa vie znova otvoriť, kým má appka prístup k súboru; ak ho telefón stratí, appka si vypýta výber videa znova (značky ostanú).
 - Písma Space Mono a Syne sa načítajú z internetu, offline sa použije systémové písmo.
+
+## PWA (iOS / web)
+
+Rovnaký `index.html` + `pwa/web.js` (most, ktorý nahrádza Android). Export a úpravy idú cez ffmpeg.wasm lokálne,
+klipy sa ukladajú do IndexedDB (galéria v appke), zdieľanie cez zdieľací list. Nič sa nenahráva.
+Build: `pwa/build.sh <verzia>` → `dist-pwa/`. CI pridá `highlights28-pwa.zip` do každého release.
+Nasadenie: obsah zipu nahrať na statický HTTPS hosting (napr. `dvaosem.com/h28/`), na iPhone Safari → Zdieľať → Pridať na plochu.
+Obmedzenia: video sa po zatvorení appky vyberá znova (marks sa pamätajú), počas exportu nechať appku otvorenú, tlačidlá priblíženia/presného strihu sú pomalšie (re-encode).

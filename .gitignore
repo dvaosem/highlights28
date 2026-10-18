@@ -9,3 +9,4 @@ secrets/
 *-firebase-adminsdk-*.json
 *-sa*.php
 .DS_Store
+dist-pwa/
