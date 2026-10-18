@@ -89,6 +89,7 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 .gedit .gr b{width:44px;text-align:right;font-size:12px}
 .gedit .gr input[type=text]{flex:1;min-width:0;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);padding:0 10px}
 .gedit .gm .chip{flex:1;min-height:36px}
+.gedit #gPlay{width:40px;height:40px;flex:none}
 .gedit .gb{display:flex;gap:8px}.gedit .gb>*{flex:1;min-height:44px}
 .folder{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px}
 .folder .th{width:84px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;flex:none}
@@ -158,7 +159,7 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 .by{text-align:center;color:var(--mut);font-size:11px;margin-top:6px}
 
 /* toast */
-#toasts{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;align-items:center;z-index:50;pointer-events:none}
+#toasts{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;align-items:center;z-index:100;pointer-events:none}
 .toast{pointer-events:auto;display:flex;align-items:center;gap:10px;background:rgba(39,38,35,.94);backdrop-filter:blur(12px);border:1px solid var(--line);border-left:4px solid var(--mut);border-radius:12px;padding:8px 12px;max-width:100%}
 .toast.ok{border-left-color:var(--grn)}.toast.warn{border-left-color:var(--amb)}.toast.err{border-left-color:var(--red)}
 .toast button{color:var(--acc);font-weight:700;min-height:36px;padding:0 6px}
@@ -198,8 +199,12 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 .panel h3{margin:0 0 10px;font:800 17px var(--disp)}
 .f{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;border-bottom:1px solid var(--line)}
 .f label{flex:1}
-.f input[type=number],.f input[type=text]{width:90px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);text-align:center}
+.f input[type=number],.f input[type=text],.f input[type=password]{width:90px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);text-align:center}
 .f input[type=text]{width:130px}
+.f input[type=password]{width:190px;text-align:left;padding:0 10px;color:var(--tx)}
+.prow-h span{display:flex;gap:6px;flex-wrap:nowrap;white-space:nowrap}
+.updin{display:flex;gap:8px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.updin[hidden]{display:none}
 .f select{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx);padding:0 8px}
 .f input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc)}
 .hint{font-size:11px;color:var(--mut);margin:8px 0}
@@ -347,6 +352,7 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
       <button class="ghost" id="bRestore" data-i="restore"></button>
       <button class="ghost" id="bTips" data-i="tips"></button>
       <button class="ghost" id="bCheckUpd" data-i="checkUpd"></button>
+      <div class="updin" id="updIn" hidden><span id="updInTxt" style="flex:1"></span><button class="chip on" id="bUpdIn" hidden></button></div>
       <button class="btn-main" id="bClose" data-i="close"></button>
     </div>
   </div>
@@ -365,6 +371,8 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
       <div class="gstage" id="gstage"><div class="gz" id="gz"><video id="gv" controls playsinline></video></div></div>
       <div class="gbar" id="gbar"><button class="ghost" id="gpShare" data-i="share"></button><button class="ghost" id="gpEdit" data-i="editClip"></button><button class="ghost" id="gpDel" data-i="delClip"></button></div>
       <div class="gedit" id="gedit" hidden>
+        <div class="gr"><button class="ibtn" id="gPlay" aria-label="Play"></button><input type="range" id="gSeek" min="0" max="1000" value="0"><b id="gTime" style="width:84px">0:00</b></div>
+        <div class="gr gm"><button class="chip" id="gSetS" data-i="setStart"></button><button class="chip" id="gSetE" data-i="setEnd"></button></div>
         <div class="gr"><span data-i="zoom"></span><input type="range" id="gZoom" min="1" max="3" step="0.05" value="1"><b id="gZoomV">1×</b></div>
         <div class="gr"><span data-i="trimStart"></span><input type="range" id="gStart" min="0" max="1000" value="0"><b id="gStartV">0:00</b></div>
         <div class="gr"><span data-i="trimEnd"></span><input type="range" id="gEnd" min="0" max="1000" value="1000"><b id="gEndV">0:00</b></div>
@@ -415,7 +423,7 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 const I18N={
 sk:{noVideo:'Otvor video zo zariadenia (mp4). Nič sa nenahráva.',open:'Otvoriť video',mark:'ZNAČKA',marks:'Značky',all:'Všetko',none:'Nič',
  settings:'Nastavenia',before:'Sekúnd pred značkou',after:'Sekúnd po značke',stepSmall:'Malý posun (s)',stepBig:'Veľký posun (s)',
- prefix:'Predvolený názov klipu',merge:'Zlúčiť prekrývajúce sa klipy',volKeys:'Hlasitosť: hore = značka, dole = −veľký posun',autoUpd:'Automaticky aktualizovať (Wi-Fi)',lang:'Jazyk',editClip:'Upraviť',zoom:'Priblíženie',trimStart:'Začiatok',trimEnd:'Koniec',modeFast:'Rýchle (bez straty)',modePrecise:'Presné (prekódovať)',newName:'Nový názov',cancel:'Zrušiť',saveEdit:'Uložiť ako nový',editBusy:'Spracovávam…',editDone:'Upravený klip uložený',editErr:'Úprava zlyhala ({0})',renameFail:'Premenovanie zlyhalo',volume:'Hlasitosť {0}%',allFolders:'Priečinky',gallery:'Galéria',noClips:'Zatiaľ žiadne exportované klipy.',noProj:'Bez projektu',shareAll:'Zdieľať všetko',delClip:'Zmazať',delSure:'Naozaj zmazať?',showClips:'Zobraziť klipy',backup:'Uložiť zálohu',restore:'Načítať zálohu',backupSaved:'Záloha uložená',backupFail:'Záloha zlyhala',backupBad:'Neplatný súbor zálohy',restored:'Záloha načítaná',delay:'Oneskorenie reakcie (s)',prevM:'Predošlá značka',nextM:'Ďalšia značka',tips:'Ukázať tipy',onbNext:'Ďalej',onbSkip:'Preskočiť',onbDone:'Hotovo',clipsN:'{0} klipov',clipsN1:'{0} klip',clipsN2:'{0} klipy',onb:[['Otvor video','Ťukni na ikonu priečinka a vyber zápas z telefónu. Nič sa nenahráva. Každé video je projekt a ukladá sa samo.'],['Dávaj značky','Počas pozerania ťukni ZNAČKA. Hneď môžeš vybrať názov (Gól, Šanca…) alebo značku vrátiť cez Späť. V nastaveniach vieš dať oneskorenie reakcie.'],['Landscape','Otoč telefón: ťuk vľavo/vpravo = ±5 s, stred = play/pauza, dole tenká lišta. Ťuk na značku v slideri na ňu skočí.'],['Návrhy zo zvuku','Tlačidlo Navrhnúť nájde hvizdy a hlasné momenty. Návrhy potvrdíš ✓ alebo zahodíš.'],['Export a galéria','Export otvorí okno s názvami klipov. Hotové klipy nájdeš v galérii, v priečinku podľa projektu, a môžeš ich zdieľať.']],manageMarks:'Správa značiek ({0})',clearMarks:'Zmazať všetky',clearSugg:'Zmazať návrhy',noMarks:'Zatiaľ žiadne značky.',marksCleared:'Značky zmazané',suggest:'Navrhnúť',suggN:'Návrhy ({0})',acceptAll:'Prijať všetky',dismissAll:'Zahodiť',kindWhistle:'hvizd',kindNoise:'hluk',analyzing:'Analyzujem {0}%',noSugg:'Nič výrazné som nenašiel.',suggFound:'Nájdených návrhov: {0}',analyzeErr:'Analýza zlyhala ({0})',quickNames:'Rýchle názvy značiek',resetQ:'Predvolené',addQ:'+ Pridať',token:'GitHub kľúč',tokenHint:'Treba len ak je repozitár súkromný (token s právom Contents: read). Ukladá sa iba v telefóne.',resumed:'Pokračujem od {0}',share:'Zdieľať',recent:'Posledné projekty',
+ prefix:'Predvolený názov klipu',merge:'Zlúčiť prekrývajúce sa klipy',volKeys:'Hlasitosť: hore = značka, dole = −veľký posun',autoUpd:'Automaticky aktualizovať (Wi-Fi)',lang:'Jazyk',updChecking:'Kontrolujem…',updCurrent:'Máš aktuálnu verziu (build {0})',setStart:'Začiatok tu',setEnd:'Koniec tu',editClip:'Upraviť',zoom:'Priblíženie',trimStart:'Začiatok',trimEnd:'Koniec',modeFast:'Rýchle (bez straty)',modePrecise:'Presné (prekódovať)',newName:'Nový názov',cancel:'Zrušiť',saveEdit:'Uložiť ako nový',editBusy:'Spracovávam…',editDone:'Upravený klip uložený',editErr:'Úprava zlyhala ({0})',renameFail:'Premenovanie zlyhalo',volume:'Hlasitosť {0}%',allFolders:'Priečinky',gallery:'Galéria',noClips:'Zatiaľ žiadne exportované klipy.',noProj:'Bez projektu',shareAll:'Zdieľať všetko',delClip:'Zmazať',delSure:'Naozaj zmazať?',showClips:'Zobraziť klipy',backup:'Uložiť zálohu',restore:'Načítať zálohu',backupSaved:'Záloha uložená',backupFail:'Záloha zlyhala',backupBad:'Neplatný súbor zálohy',restored:'Záloha načítaná',delay:'Oneskorenie reakcie (s)',prevM:'Predošlá značka',nextM:'Ďalšia značka',tips:'Ukázať tipy',onbNext:'Ďalej',onbSkip:'Preskočiť',onbDone:'Hotovo',clipsN:'{0} klipov',clipsN1:'{0} klip',clipsN2:'{0} klipy',onb:[['Otvor video','Ťukni na ikonu priečinka a vyber zápas z telefónu. Nič sa nenahráva. Každé video je projekt a ukladá sa samo.'],['Dávaj značky','Počas pozerania ťukni ZNAČKA. Hneď môžeš vybrať názov (Gól, Šanca…) alebo značku vrátiť cez Späť. V nastaveniach vieš dať oneskorenie reakcie.'],['Landscape','Otoč telefón: ťuk vľavo/vpravo = ±5 s, stred = play/pauza, dole tenká lišta. Ťuk na značku v slideri na ňu skočí.'],['Návrhy zo zvuku','Tlačidlo Navrhnúť nájde hvizdy a hlasné momenty. Návrhy potvrdíš ✓ alebo zahodíš.'],['Export a galéria','Export otvorí okno s názvami klipov. Hotové klipy nájdeš v galérii, v priečinku podľa projektu, a môžeš ich zdieľať.']],manageMarks:'Správa značiek ({0})',clearMarks:'Zmazať všetky',clearSugg:'Zmazať návrhy',noMarks:'Zatiaľ žiadne značky.',marksCleared:'Značky zmazané',suggest:'Navrhnúť',suggN:'Návrhy ({0})',acceptAll:'Prijať všetky',dismissAll:'Zahodiť',kindWhistle:'hvizd',kindNoise:'hluk',analyzing:'Analyzujem {0}%',noSugg:'Nič výrazné som nenašiel.',suggFound:'Nájdených návrhov: {0}',analyzeErr:'Analýza zlyhala ({0})',quickNames:'Rýchle názvy značiek',resetQ:'Predvolené',addQ:'+ Pridať',token:'GitHub kľúč',tokenHint:'Treba len ak je repozitár súkromný (token s právom Contents: read). Ukladá sa iba v telefóne.',resumed:'Pokračujem od {0}',share:'Zdieľať',recent:'Posledné projekty',
  hintBefore:'Pri každej značke môžeš sekundy pred/po zmeniť zvlášť. Nové nastavenie platí pre ďalšie značky.',
  copyFfmpeg:'Kopírovať ffmpeg príkazy',checkUpd:'Skontrolovať aktualizáciu',close:'Zavrieť',
  emptyList:'Zatiaľ žiadne značky. Pri sledovaní stlač ZNAČKA.',namePh:'Názov (voliteľné)',secBefore:'pred',secAfter:'po',
@@ -430,7 +438,7 @@ sk:{noVideo:'Otvor video zo zariadenia (mp4). Nič sa nenahráva.',open:'Otvori�
  helpMark:'Značka pri {0}'},
 en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Open video',mark:'MARK',marks:'Marks',all:'All',none:'None',
  settings:'Settings',before:'Seconds before mark',after:'Seconds after mark',stepSmall:'Small skip (s)',stepBig:'Big skip (s)',
- prefix:'Default clip name',merge:'Merge overlapping clips',volKeys:'Volume: up = mark, down = −big skip',autoUpd:'Auto-update (Wi-Fi)',lang:'Language',editClip:'Edit',zoom:'Zoom',trimStart:'Start',trimEnd:'End',modeFast:'Fast (lossless)',modePrecise:'Precise (re-encode)',newName:'New name',cancel:'Cancel',saveEdit:'Save as new',editBusy:'Processing…',editDone:'Edited clip saved',editErr:'Edit failed ({0})',renameFail:'Rename failed',volume:'Volume {0}%',allFolders:'Folders',gallery:'Gallery',noClips:'No exported clips yet.',noProj:'No project',shareAll:'Share all',delClip:'Delete',delSure:'Really delete?',showClips:'Show clips',backup:'Save backup',restore:'Restore backup',backupSaved:'Backup saved',backupFail:'Backup failed',backupBad:'Invalid backup file',restored:'Backup restored',delay:'Reaction delay (s)',prevM:'Previous mark',nextM:'Next mark',tips:'Show tips',onbNext:'Next',onbSkip:'Skip',onbDone:'Done',clipsN:'{0} clips',clipsN1:'{0} clip',clipsN2:'{0} clips',onb:[['Open a video','Tap the folder icon and pick a match from your phone. Nothing is uploaded. Every video is a project and saves itself.'],['Add marks','While watching tap MARK. Pick a name (Goal, Chance…) right away or undo the mark. Set a reaction delay in settings.'],['Landscape','Rotate the phone: tap left/right = ±5 s, centre = play/pause, thin bar at the bottom. Tap a mark on the slider to jump to it.'],['Audio suggestions','The Suggest button finds whistles and loud moments. Confirm with ✓ or dismiss.'],['Export and gallery','Export opens a window with clip names. Finished clips are in the gallery, in a folder per project, ready to share.']],manageMarks:'Manage marks ({0})',clearMarks:'Delete all',clearSugg:'Clear suggestions',noMarks:'No marks yet.',marksCleared:'Marks deleted',suggest:'Suggest',suggN:'Suggestions ({0})',acceptAll:'Accept all',dismissAll:'Dismiss',kindWhistle:'whistle',kindNoise:'noise',analyzing:'Analyzing {0}%',noSugg:'Nothing stood out.',suggFound:'Suggestions found: {0}',analyzeErr:'Analysis failed ({0})',quickNames:'Quick mark names',resetQ:'Defaults',addQ:'+ Add',token:'GitHub token',tokenHint:'Only needed if the repository is private (token with Contents: read). Stored on this phone only.',resumed:'Resuming at {0}',share:'Share',recent:'Recent projects',
+ prefix:'Default clip name',merge:'Merge overlapping clips',volKeys:'Volume: up = mark, down = −big skip',autoUpd:'Auto-update (Wi-Fi)',lang:'Language',updChecking:'Checking…',updCurrent:'You are up to date (build {0})',setStart:'Start here',setEnd:'End here',editClip:'Edit',zoom:'Zoom',trimStart:'Start',trimEnd:'End',modeFast:'Fast (lossless)',modePrecise:'Precise (re-encode)',newName:'New name',cancel:'Cancel',saveEdit:'Save as new',editBusy:'Processing…',editDone:'Edited clip saved',editErr:'Edit failed ({0})',renameFail:'Rename failed',volume:'Volume {0}%',allFolders:'Folders',gallery:'Gallery',noClips:'No exported clips yet.',noProj:'No project',shareAll:'Share all',delClip:'Delete',delSure:'Really delete?',showClips:'Show clips',backup:'Save backup',restore:'Restore backup',backupSaved:'Backup saved',backupFail:'Backup failed',backupBad:'Invalid backup file',restored:'Backup restored',delay:'Reaction delay (s)',prevM:'Previous mark',nextM:'Next mark',tips:'Show tips',onbNext:'Next',onbSkip:'Skip',onbDone:'Done',clipsN:'{0} clips',clipsN1:'{0} clip',clipsN2:'{0} clips',onb:[['Open a video','Tap the folder icon and pick a match from your phone. Nothing is uploaded. Every video is a project and saves itself.'],['Add marks','While watching tap MARK. Pick a name (Goal, Chance…) right away or undo the mark. Set a reaction delay in settings.'],['Landscape','Rotate the phone: tap left/right = ±5 s, centre = play/pause, thin bar at the bottom. Tap a mark on the slider to jump to it.'],['Audio suggestions','The Suggest button finds whistles and loud moments. Confirm with ✓ or dismiss.'],['Export and gallery','Export opens a window with clip names. Finished clips are in the gallery, in a folder per project, ready to share.']],manageMarks:'Manage marks ({0})',clearMarks:'Delete all',clearSugg:'Clear suggestions',noMarks:'No marks yet.',marksCleared:'Marks deleted',suggest:'Suggest',suggN:'Suggestions ({0})',acceptAll:'Accept all',dismissAll:'Dismiss',kindWhistle:'whistle',kindNoise:'noise',analyzing:'Analyzing {0}%',noSugg:'Nothing stood out.',suggFound:'Suggestions found: {0}',analyzeErr:'Analysis failed ({0})',quickNames:'Quick mark names',resetQ:'Defaults',addQ:'+ Add',token:'GitHub token',tokenHint:'Only needed if the repository is private (token with Contents: read). Stored on this phone only.',resumed:'Resuming at {0}',share:'Share',recent:'Recent projects',
  hintBefore:'You can change seconds before/after per mark. New values apply to future marks.',
  copyFfmpeg:'Copy ffmpeg commands',checkUpd:'Check for update',close:'Close',
  emptyList:'No marks yet. Press MARK while watching.',namePh:'Name (optional)',secBefore:'before',secAfter:'after',
@@ -890,11 +898,21 @@ $('#gpEdit').onclick=()=>{
   setTimeout(()=>{fitStage();applyZoom()},30);gv.play().catch(()=>{});
 };
 $('#gCancel').onclick=exitEdit;
+$('#gPlay').onclick=()=>{const g=$('#gv');g.paused?g.play().catch(()=>{}):g.pause()};
+$('#gv').addEventListener('play',()=>{$('#gPlay').innerHTML=ICON.pause});
+$('#gv').addEventListener('pause',()=>{$('#gPlay').innerHTML=ICON.play});
+$('#gSeek').oninput=e=>{$('#gv').currentTime=+e.target.value/1000*E.dur};
+$('#gSetS').onclick=()=>{E.s=Math.min($('#gv').currentTime,E.e-.5);$('#gStart').value=E.s/E.dur*1000;$('#gStartV').textContent=fmt(E.s)};
+$('#gSetE').onclick=()=>{E.e=Math.max($('#gv').currentTime,E.s+.5);$('#gEnd').value=E.e/E.dur*1000;$('#gEndV').textContent=fmt(E.e)};
 $('#gZoom').oninput=e=>{E.z=+e.target.value;applyZoom()};
 $('#gStart').oninput=e=>{E.s=Math.min(+e.target.value/1000*E.dur,E.e-.5);$('#gStart').value=E.s/E.dur*1000;$('#gStartV').textContent=fmt(E.s);$('#gv').currentTime=E.s};
 $('#gEnd').oninput=e=>{E.e=Math.max(+e.target.value/1000*E.dur,E.s+.5);$('#gEnd').value=E.e/E.dur*1000;$('#gEndV').textContent=fmt(E.e);$('#gv').currentTime=Math.max(E.s,E.e-1)};
 $('#gFast').onclick=()=>{E.precise=false;applyZoom()};$('#gPrec').onclick=()=>{E.precise=true;applyZoom()};
-$('#gv').addEventListener('timeupdate',()=>{if(E.on&&$('#gv').currentTime>=E.e)$('#gv').currentTime=E.s});
+$('#gv').addEventListener('timeupdate',()=>{
+  const g=$('#gv');if(!E.on)return;
+  if(g.currentTime>=E.e)g.currentTime=E.s;
+  if(E.dur){$('#gSeek').value=g.currentTime/E.dur*1000;$('#gTime').textContent=fmt(g.currentTime)+' / '+fmt(E.dur)}
+});
 $('#gv').addEventListener('loadedmetadata',()=>{if(E.on)fitStage()});
 window.addEventListener('resize',()=>{if(E.on)fitStage()});
 // ťahanie = posun výrezu, ťuk = play/pauza
@@ -1148,18 +1166,26 @@ function renderUpdate(){
   const u=S.update;$('#upd').hidden=!u;
   if(u){$('#updTxt').textContent=t('updAvail',u.build);$('#bUpd').textContent=t('updDo')}
 }
+function updInline(txt,btn){
+  const box=$('#updIn');box.hidden=false;$('#updInTxt').textContent=txt;
+  const b=$('#bUpdIn');b.hidden=!btn;if(btn)b.textContent=btn;
+}
 window.onUpdate=r=>{
-  if(r.error){if(r.manual)toast(t('updErr')+' ('+r.error+')','err');return}
+  if(r.error){if(r.manual){updInline(t('updErr')+' ('+r.error+')');toast(t('updErr')+' ('+r.error+')','err')}return}
   S.update=r.available?r:null;renderUpdate();
-  if(r.manual&&!r.available)toast(t('upToDate'),'ok');
+  if(r.manual){
+    if(r.available)updInline(t('updAvail',r.build),t('updDo'));
+    else{updInline(t('updCurrent',r.current||''));toast(t('upToDate'),'ok')}
+  }
 };
 window.onUpdateProgress=p=>{
-  if(p===-1)return toast(t('updDlErr'),'err');
-  if(p===-2)return toast(t('updAllow'),'warn');
-  $('#updTxt').textContent=t('updDl',p);
+  if(p===-1){updInline(t('updDlErr'));return toast(t('updDlErr'),'err')}
+  if(p===-2){updInline(t('updAllow'));return toast(t('updAllow'),'warn')}
+  $('#updTxt').textContent=t('updDl',p);updInline(t('updDl',p));
 };
 $('#bUpd').onclick=()=>{if(AB)AB.installUpdate()};
-$('#bCheckUpd').onclick=()=>{if(AB)AB.checkUpdate(true);else toast(t('onlyApp'),'warn')};
+$('#bCheckUpd').onclick=()=>{if(AB){updInline(t('updChecking'));AB.checkUpdate(true)}else toast(t('onlyApp'),'warn')};
+$('#bUpdIn').onclick=()=>{if(AB){updInline(t('updDl',0));AB.installUpdate()}};
 
 /* ---------- projects ---------- */
 function marksCount(p){return S.proj&&S.proj.id===p.id?S.marks.length:ls.get('h28:marks:'+p.uri,[]).length}
