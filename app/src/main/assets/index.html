@@ -64,6 +64,12 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 .ticks{position:absolute;left:11px;right:11px;top:0;bottom:0;pointer-events:none;z-index:3}
 .tick{position:absolute;top:5px;width:3px;height:24px;margin-left:-1px;background:var(--amb);border-radius:2px;opacity:.9}
 .tick.sel{background:var(--acc)}
+.tick.sug{background:transparent;border:1px dashed var(--mut);width:5px;margin-left:-2px;opacity:.9}
+.sugg{background:var(--bg2);border:1px dashed var(--line);border-radius:12px;padding:6px 8px;margin-bottom:8px}
+.sugg .h{display:flex;gap:6px;align-items:center;margin-bottom:4px;font-family:var(--disp)}
+.sugg .h span{flex:1}
+.sugg .r{display:flex;gap:6px;align-items:center;padding:3px 0}
+.sugg .r .tm{flex:1;text-align:left;font-variant-numeric:tabular-nums}
 .row{display:flex;align-items:center;gap:6px}
 .row.between{justify-content:space-between}
 .time{font-size:12px;color:var(--mut);white-space:nowrap}
@@ -238,9 +244,11 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
     <div class="psec" id="recent" hidden></div>
     <div class="hdr-row">
       <h2><span data-i="marks"></span> <span id="cnt" style="color:var(--mut)"></span></h2>
+      <button class="chip" id="bSuggest" data-i="suggest"></button>
       <button class="chip" id="bAll" data-i="all"></button>
       <button class="chip" id="bNone" data-i="none"></button>
     </div>
+    <div id="sugg" class="sugg" hidden></div>
     <div id="list"></div>
     <div class="by">by <a href="https://dvaosem.com">dvaosem</a> · <span id="build"></span></div>
   </section>
@@ -319,7 +327,7 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 const I18N={
 sk:{noVideo:'Otvor video zo zariadenia (mp4). Nič sa nenahráva.',open:'Otvoriť video',mark:'ZNAČKA',marks:'Značky',all:'Všetko',none:'Nič',
  settings:'Nastavenia',before:'Sekúnd pred značkou',after:'Sekúnd po značke',stepSmall:'Malý posun (s)',stepBig:'Veľký posun (s)',
- prefix:'Predvolený názov klipu',merge:'Zlúčiť prekrývajúce sa klipy',volKeys:'Hlasitosť: hore = značka, dole = −veľký posun',autoUpd:'Automaticky aktualizovať (Wi-Fi)',lang:'Jazyk',quickNames:'Rýchle názvy (čiarka)',token:'GitHub kľúč',tokenHint:'Treba len ak je repozitár súkromný (token s právom Contents: read). Ukladá sa iba v telefóne.',resumed:'Pokračujem od {0}',share:'Zdieľať',recent:'Posledné projekty',
+ prefix:'Predvolený názov klipu',merge:'Zlúčiť prekrývajúce sa klipy',volKeys:'Hlasitosť: hore = značka, dole = −veľký posun',autoUpd:'Automaticky aktualizovať (Wi-Fi)',lang:'Jazyk',suggest:'Navrhnúť',suggN:'Návrhy ({0})',acceptAll:'Prijať všetky',dismissAll:'Zahodiť',kindWhistle:'hvizd',kindNoise:'hluk',analyzing:'Analyzujem {0}%',noSugg:'Nič výrazné som nenašiel.',suggFound:'Nájdených návrhov: {0}',analyzeErr:'Analýza zlyhala ({0})',quickNames:'Rýchle názvy (čiarka)',token:'GitHub kľúč',tokenHint:'Treba len ak je repozitár súkromný (token s právom Contents: read). Ukladá sa iba v telefóne.',resumed:'Pokračujem od {0}',share:'Zdieľať',recent:'Posledné projekty',
  hintBefore:'Pri každej značke môžeš sekundy pred/po zmeniť zvlášť. Nové nastavenie platí pre ďalšie značky.',
  copyFfmpeg:'Kopírovať ffmpeg príkazy',checkUpd:'Skontrolovať aktualizáciu',close:'Zavrieť',
  emptyList:'Zatiaľ žiadne značky. Pri sledovaní stlač ZNAČKA.',namePh:'Názov (voliteľné)',secBefore:'pred',secAfter:'po',
@@ -334,7 +342,7 @@ sk:{noVideo:'Otvor video zo zariadenia (mp4). Nič sa nenahráva.',open:'Otvori�
  helpMark:'Značka pri {0}'},
 en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Open video',mark:'MARK',marks:'Marks',all:'All',none:'None',
  settings:'Settings',before:'Seconds before mark',after:'Seconds after mark',stepSmall:'Small skip (s)',stepBig:'Big skip (s)',
- prefix:'Default clip name',merge:'Merge overlapping clips',volKeys:'Volume: up = mark, down = −big skip',autoUpd:'Auto-update (Wi-Fi)',lang:'Language',quickNames:'Quick names (comma)',token:'GitHub token',tokenHint:'Only needed if the repository is private (token with Contents: read). Stored on this phone only.',resumed:'Resuming at {0}',share:'Share',recent:'Recent projects',
+ prefix:'Default clip name',merge:'Merge overlapping clips',volKeys:'Volume: up = mark, down = −big skip',autoUpd:'Auto-update (Wi-Fi)',lang:'Language',suggest:'Suggest',suggN:'Suggestions ({0})',acceptAll:'Accept all',dismissAll:'Dismiss',kindWhistle:'whistle',kindNoise:'noise',analyzing:'Analyzing {0}%',noSugg:'Nothing stood out.',suggFound:'Suggestions found: {0}',analyzeErr:'Analysis failed ({0})',quickNames:'Quick names (comma)',token:'GitHub token',tokenHint:'Only needed if the repository is private (token with Contents: read). Stored on this phone only.',resumed:'Resuming at {0}',share:'Share',recent:'Recent projects',
  hintBefore:'You can change seconds before/after per mark. New values apply to future marks.',
  copyFfmpeg:'Copy ffmpeg commands',checkUpd:'Check for update',close:'Close',
  emptyList:'No marks yet. Press MARK while watching.',namePh:'Name (optional)',secBefore:'before',secAfter:'after',
@@ -427,11 +435,12 @@ function loadVideo(info){
   S.video={uri:info.uri,name:info.name,dur:0};
   S.proj=touchProject(info);
   S.marks=ls.get('h28:marks:'+info.uri,[]);
+  S.sugg=ls.get('h28:sugg:'+info.uri,[]);
   S.nextId=S.marks.reduce((a,m)=>Math.max(a,m.id),0)+1;
   S.lastMark=null;S.preview=null;S.resumePos=S.proj.pos||0;
   ls.set('h28:last',{uri:info.uri,name:info.name});
   v.src=info.src;v.playbackRate=S.rate;v.load();
-  setHasVideo(true);renderMarks();renderTicks();updateTime();
+  setHasVideo(true);renderMarks();renderTicks();renderSugg();updateTime();
 }
 function saveMarks(){if(S.video&&!S.video.blob)ls.set('h28:marks:'+S.video.uri,S.marks)}
 window.onVideoPicked=info=>{
@@ -495,7 +504,7 @@ seek.addEventListener('pointerdown',e=>{sx=e.clientX});
 seek.addEventListener('pointerup',e=>{
   const d=v.duration||0;if(!d||Math.abs(e.clientX-sx)>6)return;
   const r=seek.getBoundingClientRect(),w=r.width-22;let best=null,bd=1e9;
-  S.marks.forEach(m=>{const x=r.left+11+m.t/d*w,dx=Math.abs(e.clientX-x);if(dx<bd){bd=dx;best=m}});
+  S.marks.concat(S.sugg||[]).forEach(m=>{const x=r.left+11+m.t/d*w,dx=Math.abs(e.clientX-x);if(dx<bd){bd=dx;best=m}});
   if(best&&bd<=14)seekTo(Math.max(0,best.t-2));
 });
 
@@ -584,7 +593,56 @@ function renderTicks(){
     const e=document.createElement('div');e.className='tick'+(m.sel?' sel':'');
     e.style.left=(m.t/d*100)+'%';box.appendChild(e);
   });
+  (S.sugg||[]).forEach(m=>{
+    const e=document.createElement('div');e.className='tick sug';
+    e.style.left=(m.t/d*100)+'%';box.appendChild(e);
+  });
 }
+/* ---------- návrhy zo zvuku ---------- */
+function saveSugg(){if(S.video)ls.set('h28:sugg:'+S.video.uri,S.sugg)}
+function renderSugg(){
+  const box=$('#sugg');box.innerHTML='';
+  const L=S.sugg||[];box.hidden=!L.length;if(!L.length)return;
+  const h=document.createElement('div');h.className='h';
+  const sp=document.createElement('span');sp.textContent=t('suggN',L.length);h.appendChild(sp);
+  const all=document.createElement('button');all.className='chip on';all.textContent=t('acceptAll');
+  all.onclick=()=>{L.slice().forEach(acceptSugg)};
+  const no=document.createElement('button');no.className='chip';no.textContent=t('dismissAll');
+  no.onclick=()=>{S.sugg=[];saveSugg();renderSugg();renderTicks()};
+  h.append(all,no);box.appendChild(h);
+  L.forEach(m=>{
+    const r=document.createElement('div');r.className='r';
+    const tm=document.createElement('button');tm.className='chip tm';
+    tm.textContent=fmt(m.t)+' · '+t(m.kind==='whistle'?'kindWhistle':'kindNoise');
+    tm.onclick=()=>seekTo(Math.max(0,m.t-5));
+    const ok=document.createElement('button');ok.className='chip on';ok.textContent='✓';ok.setAttribute('aria-label',t('mark'));ok.onclick=()=>acceptSugg(m);
+    const x=document.createElement('button');x.className='chip';x.textContent='✕';x.setAttribute('aria-label',t('del'));
+    x.onclick=()=>{S.sugg=S.sugg.filter(y=>y!==m);saveSugg();renderSugg();renderTicks()};
+    r.append(tm,ok,x);box.appendChild(r);
+  });
+}
+function acceptSugg(m){
+  S.sugg=S.sugg.filter(y=>y!==m);
+  S.marks.push({id:S.nextId++,t:+m.t.toFixed(2),name:'',before:S.set.before,after:S.set.after,sel:true});
+  S.marks.sort((a,b)=>a.t-b.t);saveMarks();saveSugg();renderMarks();renderSugg();renderTicks();
+}
+$('#bSuggest').onclick=()=>{
+  if(!AB)return toast(t('onlyApp'),'warn');
+  if(!S.video)return toast(t('noVideoToast'),'warn');
+  if(S.analyzing)return;
+  const r=AB.analyzeAudio(S.video.uri);
+  if(r!=='ok')return toast(t('analyzeErr',r),'err');
+  S.analyzing=true;$('#bSuggest').textContent=t('analyzing',0);
+};
+window.onAnalyzeProgress=p=>{$('#bSuggest').textContent=t('analyzing',p)};
+window.onAnalyzeDone=(list,err)=>{
+  S.analyzing=false;$('#bSuggest').textContent=t('suggest');
+  if(err)return toast(t('analyzeErr',err),'err');
+  const have=S.marks.map(m=>m.t);
+  S.sugg=(list||[]).filter(c=>!have.some(x=>Math.abs(x-c.t)<8));
+  saveSugg();renderSugg();renderTicks();
+  toast(S.sugg.length?t('suggFound',S.sugg.length):t('noSugg'),S.sugg.length?'ok':'info');
+};
 function delMark(m){
   S.marks=S.marks.filter(x=>x.id!==m.id);saveMarks();renderMarks();renderTicks();
   toast(t('deleted'),'info',{label:t('undo'),fn:()=>{S.marks.push(m);S.marks.sort((a,b)=>a.t-b.t);saveMarks();renderMarks();renderTicks()}});

@@ -287,6 +287,31 @@ class MainActivity : Activity() {
             }
         }
 
+        @Volatile
+        private var analyzing = false
+
+        /** Spustí analýzu zvuku; výsledok príde cez window.onAnalyzeDone(json, err). */
+        @JavascriptInterface
+        fun analyzeAudio(uriStr: String): String {
+            if (!allowed.contains(uriStr)) return "forbidden"
+            if (analyzing) return "busy"
+            analyzing = true
+            Thread {
+                try {
+                    val r = AudioAnalyzer.analyze(this@MainActivity, Uri.parse(uriStr)) { p ->
+                        js("window.onAnalyzeProgress&&window.onAnalyzeProgress($p)")
+                    }
+                    js("window.onAnalyzeDone&&window.onAnalyzeDone($r)")
+                } catch (e: Throwable) {
+                    val m = JSONObject.quote(e.message ?: e.javaClass.simpleName)
+                    js("window.onAnalyzeDone&&window.onAnalyzeDone(null,$m)")
+                } finally {
+                    analyzing = false
+                }
+            }.start()
+            return "ok"
+        }
+
         @JavascriptInterface
         fun hasToken(): Boolean = UpdateManager.token(this@MainActivity).isNotEmpty()
 
