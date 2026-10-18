@@ -30,6 +30,9 @@ class ExportService : Service() {
 
         @Volatile
         var running: Boolean = false
+
+        /** URI vytvorených klipov z posledného exportu (na zdieľanie). */
+        val outputs: MutableList<String> = java.util.Collections.synchronizedList(ArrayList())
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -49,6 +52,7 @@ class ExportService : Service() {
         }
 
         running = true
+        outputs.clear()
         Thread { runQueue(json) }.start()
         return START_NOT_STICKY
     }
@@ -74,12 +78,12 @@ class ExportService : Service() {
                 var lastPct = -1
                 emit(state("running", 1, 1, name, 0, ok, failed, ""))
                 try {
-                    Clipper.cutMany(this, src, ranges, name) { pct ->
+                    outputs.add(Clipper.cutMany(this, src, ranges, name) { pct ->
                         if (pct != lastPct && (pct == 100 || pct % 5 == 0)) {
                             lastPct = pct
                             emit(state("running", 1, 1, name, pct, ok, failed, ""))
                         }
-                    }
+                    }.toString())
                     ok++
                 } catch (e: Exception) {
                     failed++
@@ -93,14 +97,14 @@ class ExportService : Service() {
                     var lastPct = -1
                     emit(state("running", i + 1, n, name, 0, ok, failed, ""))
                     try {
-                        Clipper.cut(
+                        outputs.add(Clipper.cut(
                             this, src, c.getLong("startMs"), c.getLong("endMs"), name
                         ) { pct ->
                             if (pct != lastPct && (pct == 100 || pct % 5 == 0)) {
                                 lastPct = pct
                                 emit(state("running", i + 1, n, name, pct, ok, failed, ""))
                             }
-                        }
+                        }.toString())
                         ok++
                     } catch (e: Exception) {
                         failed++

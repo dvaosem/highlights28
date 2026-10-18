@@ -34,6 +34,9 @@ class MainActivity : Activity() {
     companion object {
         private const val REQ_PICK = 1
         private const val REQ_NOTIF = 2
+
+        @Volatile
+        var foreground = false
     }
 
     private lateinit var web: WebView
@@ -81,6 +84,7 @@ class MainActivity : Activity() {
         val token = java.util.UUID.randomUUID().toString().replace("-", "")
         server = LocalServer(this, token, allowed)
         val port = server!!.start()
+        UpdateManager.schedule(this)
         web.loadUrl("http://127.0.0.1:$port/$token/index.html")
     }
 
@@ -88,10 +92,12 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        foreground = true
         web.onResume()
     }
 
     override fun onPause() {
+        foreground = false
         web.onPause() // pozastaví aj prehrávanie videa
         super.onPause()
     }
@@ -149,12 +155,16 @@ class MainActivity : Activity() {
             js("window.onUpdateProgress&&window.onUpdateProgress(-2)")
             return
         }
-        val uri = FileProvider.getUriForFile(this, "$packageName.files", f)
-        startActivity(
-            Intent(Intent.ACTION_VIEW)
-                .setDataAndType(uri, "application/vnd.android.package-archive")
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-        )
+        try {
+            UpdateManager.install(this, f)
+        } catch (_: Exception) {
+            val uri = FileProvider.getUriForFile(this, "$packageName.files", f)
+            startActivity(
+                Intent(Intent.ACTION_VIEW)
+                    .setDataAndType(uri, "application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        }
     }
 
     // ---------- JS bridge ----------
@@ -233,6 +243,40 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun exportStatus(): String = ExportService.status
+
+        @JavascriptInterface
+        fun vibrate(ms: Int) {
+            try {
+                val v = getSystemService(android.os.Vibrator::class.java)
+                v.vibrate(android.os.VibrationEffect.createOneShot(ms.toLong(), android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+            } catch (_: Exception) {
+            }
+        }
+
+        /** Zdieľa klipy z posledného exportu. */
+        @JavascriptInterface
+        fun shareExport() {
+            val uris = ArrayList<Uri>(ExportService.outputs.map { Uri.parse(it) })
+            if (uris.isEmpty()) return
+            runOnUiThread {
+                val i = if (uris.size == 1)
+                    Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0])
+                else
+                    Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+                i.type = "video/mp4"
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                try {
+                    startActivity(Intent.createChooser(i, null))
+                } catch (_: Exception) {
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun getAutoUpdate(): Boolean = UpdateManager.autoEnabled(this@MainActivity)
+
+        @JavascriptInterface
+        fun setAutoUpdate(on: Boolean) = UpdateManager.setAuto(this@MainActivity, on)
 
         @JavascriptInterface
         fun getAppBuild(): Int =

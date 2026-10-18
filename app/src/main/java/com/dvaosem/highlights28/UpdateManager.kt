@@ -1,6 +1,13 @@
 package com.dvaosem.highlights28
 
+import android.app.PendingIntent
+import android.app.job.JobInfo
+import android.app.job.JobScheduler
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageInstaller
+import android.os.Build
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
@@ -73,5 +80,60 @@ object UpdateManager {
             c.disconnect()
         }
         return out
+    }
+
+    const val ACTION_RESULT = "com.dvaosem.highlights28.INSTALL_RESULT"
+    private const val JOB_ID = 1001
+
+    fun autoEnabled(ctx: Context): Boolean =
+        ctx.getSharedPreferences("h28", Context.MODE_PRIVATE).getBoolean("auto", true)
+
+    fun setAuto(ctx: Context, on: Boolean) {
+        ctx.getSharedPreferences("h28", Context.MODE_PRIVATE).edit().putBoolean("auto", on).apply()
+        schedule(ctx)
+    }
+
+    /** Pravidelná kontrola na pozadí (každých ~6 h, len na Wi-Fi). */
+    fun schedule(ctx: Context) {
+        val js = ctx.getSystemService(JobScheduler::class.java)
+        if (!autoEnabled(ctx)) {
+            js.cancel(JOB_ID)
+            return
+        }
+        if (js.getPendingJob(JOB_ID) != null) return
+        js.schedule(
+            JobInfo.Builder(JOB_ID, ComponentName(ctx, UpdateJob::class.java))
+                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_UNMETERED)
+                .setPeriodic(6 * 60 * 60 * 1000L)
+                .setPersisted(true)
+                .build()
+        )
+    }
+
+    /**
+     * Inštalácia cez PackageInstaller. Appka sa tak stane "installer of record" a ďalšie
+     * aktualizácie (Android 12+) prebehnú bez potvrdzovania.
+     */
+    fun install(ctx: Context, apk: File) {
+        val pi = ctx.packageManager.packageInstaller
+        val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+        params.setAppPackageName(ctx.packageName)
+        if (Build.VERSION.SDK_INT >= 31) {
+            params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+        }
+        val id = pi.createSession(params)
+        pi.openSession(id).use { s ->
+            apk.inputStream().use { i ->
+                s.openWrite("apk", 0, apk.length()).use { o ->
+                    i.copyTo(o)
+                    s.fsync(o)
+                }
+            }
+            val intent = Intent(ctx, InstallReceiver::class.java).setAction(ACTION_RESULT)
+            val pend = PendingIntent.getBroadcast(
+                ctx, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+            )
+            s.commit(pend.intentSender)
+        }
     }
 }

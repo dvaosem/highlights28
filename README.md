@@ -18,7 +18,8 @@ by [dvaosem](https://dvaosem.com)
 - **Bulk export**: označíš značky, jedno tlačidlo, klipy sa strihajú vo fronte (foreground služba, beží aj so zhasnutým displejom)
 - Voliteľné zlúčenie prekrývajúcich sa klipov
 - Názvy klipov: `01_gol_12m34s.mp4`, `02_sanca_...`
-- Samoaktualizácia z GitHub Releases
+- Samoaktualizácia z GitHub Releases: kontrola na pozadí každých ~6 h (Wi-Fi), v Nastaveniach sa dá vypnúť. Prvá aktualizácia cez appku si vypýta potvrdenie, ďalšie idú bez neho (Android 12+), a len keď appka nie je otvorená
+- Pokračovanie od posledného času v projekte, tap na značku v slideri skočí na ňu, rýchle typy aj v landscape, vibrácia pri značke, zdieľanie klipov po exporte
 
 ## Strih
 

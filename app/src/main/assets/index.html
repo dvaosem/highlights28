@@ -41,35 +41,6 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-t
 .ctrl{margin:8px 12px 0}
 .side{overflow:auto;padding:8px 12px 12px;-webkit-overflow-scrolling:touch}
 #bSpeed{display:none;min-width:56px}
-@media (orientation:landscape) and (max-height:520px){
-  html,body{background:#000}
-  body{padding:0}
-  header,.foot,.side,.quick{display:none!important}
-  main{display:block;position:fixed;inset:0}
-  .right{display:contents}
-  .stage{position:fixed;inset:0;padding:0}
-  .vwrap{max-height:none!important;height:100%!important;width:100%;aspect-ratio:auto!important;border-radius:0;margin:0}
-  /* jeden tenký riadok úplne dole: play | čas | slider | rýchlosť | značka */
-  .ctrl{position:fixed;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));
-    bottom:max(0px,env(safe-area-inset-bottom));margin:0;z-index:5;border:0;box-shadow:none;
-    display:grid;grid-template-columns:auto auto 1fr auto auto;grid-template-areas:"play time seek speed mark";
-    align-items:center;gap:6px;padding:0 6px;border-radius:10px;background:rgba(20,20,19,.38)}
-  .seek{grid-area:seek;height:20px}
-  .seek input{height:20px}
-  .seek input::-webkit-slider-thumb{width:12px;height:12px;margin-top:-4px;box-shadow:0 0 0 3px rgba(232,230,220,.18)}
-  .seek input::-webkit-slider-runnable-track{height:4px}
-  .tick{top:3px;height:14px}
-  .row.between{display:contents}
-  #time{grid-area:time;font-size:9px}
-  #rates,#bBigM,#bSmM,#bSmP,#bBigP{display:none}
-  .transport{display:contents;margin:0}
-  .ctrl .ibtn,.transport .ibtn{height:24px;min-width:30px;padding:0 6px;border-radius:8px}
-  #bPlay{grid-area:play}
-  #bMark{grid-area:mark;width:auto;min-height:24px;height:24px;padding:0 9px;font-size:10px;box-shadow:none;border-radius:8px}
-  #bMark svg{width:12px;height:12px}
-  #bSpeed{grid-area:speed;display:inline-flex;align-items:center;justify-content:center;min-height:24px;min-width:34px;font-size:10px;padding:0 6px}
-  #toasts{bottom:34px}
-}
 
 /* video */
 .vwrap{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9;max-height:34vh;width:100%;margin:0 auto}
@@ -182,6 +153,38 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 .hint{font-size:11px;color:var(--mut);margin:8px 0}
 .stack{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .ghost{background:var(--bg2);border:1px solid var(--line);border-radius:14px;min-height:46px;padding:0 14px;font-weight:700}
+/* landscape (musí byť posledné, aby prebilo základné štýly) */
+@media (orientation:landscape) and (max-height:520px){
+  html,body{background:#000}
+  body{padding:0}
+  header,.foot,.side{display:none!important}
+  .quick{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(30px + env(safe-area-inset-bottom));margin:0;z-index:6;flex-wrap:nowrap;background:rgba(20,20,19,.55);backdrop-filter:blur(10px);padding:3px 5px;border-radius:12px}
+  .quick .chip{min-height:26px;height:26px;padding:0 10px;font-size:11px}
+  main{display:block;position:fixed;inset:0}
+  .right{display:contents}
+  .stage{position:fixed;inset:0;padding:0}
+  .vwrap{max-height:none!important;height:100%!important;width:100%;aspect-ratio:auto!important;border-radius:0;margin:0}
+  /* jeden tenký riadok úplne dole: play | čas | slider | rýchlosť | značka */
+  .ctrl{position:fixed;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));
+    bottom:max(0px,env(safe-area-inset-bottom));margin:0;z-index:5;border:0;box-shadow:none;
+    display:grid;grid-template-columns:auto auto 1fr auto auto;grid-template-areas:"play time seek speed mark";
+    align-items:center;gap:6px;padding:0 6px;border-radius:10px;background:rgba(20,20,19,.38)}
+  .seek{grid-area:seek;height:20px}
+  .seek input{height:20px}
+  .seek input::-webkit-slider-thumb{width:12px;height:12px;margin-top:-4px;box-shadow:0 0 0 3px rgba(232,230,220,.18)}
+  .seek input::-webkit-slider-runnable-track{height:4px}
+  .tick{top:3px;height:14px}
+  .row.between{display:contents}
+  #time{grid-area:time;font-size:9px}
+  #rates,#bBigM,#bSmM,#bSmP,#bBigP{display:none}
+  .transport{display:contents;margin:0}
+  .ctrl .ibtn,.transport .ibtn{height:24px;min-width:30px;padding:0 6px;border-radius:8px}
+  #bPlay{grid-area:play}
+  #bMark{grid-area:mark;width:auto;min-height:24px;height:24px;padding:0 9px;font-size:10px;box-shadow:none;border-radius:8px}
+  #bMark svg{width:12px;height:12px}
+  #bSpeed{grid-area:speed;display:inline-flex;align-items:center;justify-content:center;min-height:24px;min-width:34px;font-size:10px;padding:0 6px}
+  #toasts{bottom:auto;top:36px}
+}
 </style>
 </head>
 <body>
@@ -230,6 +233,7 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
     </div>
 
   <section class="side">
+    <div class="psec" id="recent" hidden></div>
     <div class="hdr-row">
       <h2><span data-i="marks"></span> <span id="cnt" style="color:var(--mut)"></span></h2>
       <button class="chip" id="bAll" data-i="all"></button>
@@ -268,6 +272,7 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
     <div class="f"><label for="sBig" data-i="stepBig"></label><input type="number" id="sBig" min="1" max="120" inputmode="numeric"></div>
     <div class="f"><label for="sPrefix" data-i="prefix"></label><input type="text" id="sPrefix" maxlength="30"></div>
     <div class="f"><label for="sMerge" data-i="merge"></label><input type="checkbox" id="sMerge"></div>
+    <div class="f" id="fAuto"><label for="sAuto" data-i="autoUpd"></label><input type="checkbox" id="sAuto"></div>
     <div class="hint" data-i="hintBefore"></div>
     <div class="stack">
       <button class="ghost" id="bCopy" data-i="copyFfmpeg"></button>
@@ -308,7 +313,7 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 const I18N={
 sk:{noVideo:'Otvor video zo zariadenia (mp4). Nič sa nenahráva.',open:'Otvoriť video',mark:'ZNAČKA',marks:'Značky',all:'Všetko',none:'Nič',
  settings:'Nastavenia',before:'Sekúnd pred značkou',after:'Sekúnd po značke',stepSmall:'Malý posun (s)',stepBig:'Veľký posun (s)',
- prefix:'Predvolený názov klipu',merge:'Zlúčiť prekrývajúce sa klipy',volKeys:'Hlasitosť: hore = značka, dole = −veľký posun',
+ prefix:'Predvolený názov klipu',merge:'Zlúčiť prekrývajúce sa klipy',volKeys:'Hlasitosť: hore = značka, dole = −veľký posun',autoUpd:'Automaticky aktualizovať (Wi-Fi)',resumed:'Pokračujem od {0}',share:'Zdieľať',recent:'Posledné projekty',
  hintBefore:'Pri každej značke môžeš sekundy pred/po zmeniť zvlášť. Nové nastavenie platí pre ďalšie značky.',
  copyFfmpeg:'Kopírovať ffmpeg príkazy',checkUpd:'Skontrolovať aktualizáciu',close:'Zavrieť',
  emptyList:'Zatiaľ žiadne značky. Pri sledovaní stlač ZNAČKA.',namePh:'Názov (voliteľné)',secBefore:'pred',secAfter:'po',
@@ -323,7 +328,7 @@ sk:{noVideo:'Otvor video zo zariadenia (mp4). Nič sa nenahráva.',open:'Otvori�
  helpMark:'Značka pri {0}'},
 en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Open video',mark:'MARK',marks:'Marks',all:'All',none:'None',
  settings:'Settings',before:'Seconds before mark',after:'Seconds after mark',stepSmall:'Small skip (s)',stepBig:'Big skip (s)',
- prefix:'Default clip name',merge:'Merge overlapping clips',volKeys:'Volume: up = mark, down = −big skip',
+ prefix:'Default clip name',merge:'Merge overlapping clips',volKeys:'Volume: up = mark, down = −big skip',autoUpd:'Auto-update (Wi-Fi)',resumed:'Resuming at {0}',share:'Share',recent:'Recent projects',
  hintBefore:'You can change seconds before/after per mark. New values apply to future marks.',
  copyFfmpeg:'Copy ffmpeg commands',checkUpd:'Check for update',close:'Close',
  emptyList:'No marks yet. Press MARK while watching.',namePh:'Name (optional)',secBefore:'before',secAfter:'after',
@@ -396,6 +401,15 @@ const v=$('#v');
 function setHasVideo(on){
   $('#emptyV').style.display=on?'none':'flex';
   $('#vname').textContent=on&&S.proj?S.proj.name:'';
+  renderRecent();
+}
+function renderRecent(){
+  const box=$('#recent');if(!box)return;box.innerHTML='';
+  const ps=S.video?[]:S.projects.slice().sort((a,b)=>b.ts-a.ts).slice(0,4);
+  box.hidden=!ps.length;if(!ps.length)return;
+  const h=document.createElement('div');h.className='prow-h';h.textContent=t('recent');box.appendChild(h);
+  ps.forEach(p=>{const b=document.createElement('button');b.className='ghost';b.style.cssText='width:100%;margin-bottom:6px;text-align:left';
+    b.textContent=p.name+' · '+t('marksN',marksCount(p));b.onclick=()=>openProject(p);box.appendChild(b)});
 }
 function saveProjects(){ls.set('h28:projects',S.projects)}
 function touchProject(info){
@@ -408,7 +422,7 @@ function loadVideo(info){
   S.proj=touchProject(info);
   S.marks=ls.get('h28:marks:'+info.uri,[]);
   S.nextId=S.marks.reduce((a,m)=>Math.max(a,m.id),0)+1;
-  S.lastMark=null;S.preview=null;
+  S.lastMark=null;S.preview=null;S.resumePos=S.proj.pos||0;
   ls.set('h28:last',{uri:info.uri,name:info.name});
   v.src=info.src;v.playbackRate=S.rate;v.load();
   setHasVideo(true);renderMarks();renderTicks();updateTime();
@@ -439,16 +453,22 @@ const vstat=$('#vstat');
 const MERR={1:'aborted',2:'network',3:'decode',4:'unsupported codec/format'};
 function vShow(msg){vstat.textContent=msg;vstat.hidden=!msg}
 v.addEventListener('loadstart',()=>{if(S.video)vShow(t('loading'))});
-v.addEventListener('loadedmetadata',()=>{S.video.dur=v.duration;vShow('');renderTicks();updateTime()});
+v.addEventListener('loadedmetadata',()=>{S.video.dur=v.duration;vShow('');renderTicks();updateTime();
+  const rp=S.resumePos;S.resumePos=0;
+  if(rp>5&&rp<v.duration-5){v.currentTime=rp;toast(t('resumed',fmt(rp)),'info')}});
 v.addEventListener('error',()=>{
   if(!S.video)return;
   const e=v.error,txt=e?(MERR[e.code]||e.code)+(e.message?': '+e.message:''):'?';
   vShow(t('videoErr',txt));toast(t('videoErr',txt),'err');
 });
+let lastPosSave=0;
 v.addEventListener('timeupdate',()=>{
   updateTime();
+  if(S.proj&&v.readyState>0&&!S.resumePos&&Date.now()-lastPosSave>3000){lastPosSave=Date.now();S.proj.pos=Math.floor(v.currentTime);saveProjects()}
   if(S.preview&&v.currentTime>=S.preview.end){v.pause();S.preview=null}
 });
+function savePos(){if(S.proj&&v.readyState>0&&!S.resumePos){S.proj.pos=Math.floor(v.currentTime);saveProjects()}}
+v.addEventListener('pause',savePos);document.addEventListener('visibilitychange',()=>{if(document.hidden)savePos()});
 v.addEventListener('play',updatePlay);v.addEventListener('pause',updatePlay);
 function updatePlay(){$('#bPlay').innerHTML=v.paused?ICON.play:ICON.pause;
   $('#bPlay').setAttribute('aria-label',v.paused?'Play':'Pause')}
@@ -464,6 +484,14 @@ function seekTo(sec){if(!S.video)return;S.preview=null;v.currentTime=clamp(sec,0
 const seek=$('#seek');
 seek.addEventListener('input',()=>{S.seeking=true;const d=v.duration||0;if(d){S.preview=null;v.currentTime=seek.value/1000*d}});
 seek.addEventListener('change',()=>{S.seeking=false});
+let sx=0;
+seek.addEventListener('pointerdown',e=>{sx=e.clientX});
+seek.addEventListener('pointerup',e=>{
+  const d=v.duration||0;if(!d||Math.abs(e.clientX-sx)>6)return;
+  const r=seek.getBoundingClientRect(),w=r.width-22;let best=null,bd=1e9;
+  S.marks.forEach(m=>{const x=r.left+11+m.t/d*w,dx=Math.abs(e.clientX-x);if(dx<bd){bd=dx;best=m}});
+  if(best&&bd<=14)seekTo(Math.max(0,best.t-2));
+});
 
 // dvojklik/dvojtap na okraje videa = posun, jednoduchý tap = play/pause
 const LAND=window.matchMedia('(orientation:landscape) and (max-height:520px)');
@@ -523,7 +551,7 @@ function addMark(){
   const m={id:S.nextId++,t:+v.currentTime.toFixed(2),name:'',before:S.set.before,after:S.set.after,sel:true};
   S.marks.push(m);S.marks.sort((a,b)=>a.t-b.t);
   saveMarks();S.lastMark=m.id;renderMarks(true);renderTicks();showQuick();
-  if(navigator.vibrate)navigator.vibrate(30);
+  if(AB&&AB.vibrate)AB.vibrate(35);else if(navigator.vibrate)navigator.vibrate(30);
   flashMsg(t('marked',fmt(m.t)));
   // okamžité zrušenie pri omyle (funguje aj v landscape, kde nie je zoznam)
   toast(t('marked',fmt(m.t)),'ok',{label:t('undo'),fn:()=>{
@@ -716,7 +744,7 @@ window.onExportProgress=s=>{
   const prev=S.exp&&S.exp.state;S.exp=s;renderExport();
   if(prev!=='running')return;
   if(s.state==='done'){
-    toast(s.failed?t('expDoneF',s.ok,s.failed,s.folder):t('expDone',s.ok,s.folder),s.failed?'warn':'ok');
+    toast(s.failed?t('expDoneF',s.ok,s.failed,s.folder):t('expDone',s.ok,s.folder),s.failed?'warn':'ok',(AB&&AB.shareExport&&s.ok)?{label:t('share'),fn:()=>AB.shareExport()}:undefined);
   }else if(s.state==='error'){toast(t('expErr',s.error||'?'),'err')}
 };
 document.addEventListener('visibilitychange',()=>{
@@ -805,6 +833,8 @@ function openSheet(){
   $('#sBefore').value=S.set.before;$('#sAfter').value=S.set.after;$('#sSmall').value=S.set.small;$('#sBig').value=S.set.big;
   $('#sPrefix').value=S.set.prefix;$('#sMerge').checked=S.set.merge;
   $('#bCheckUpd').style.display=AB?'':'none';
+  $('#fAuto').style.display=AB?'':'none';
+  try{if(AB)$('#sAuto').checked=AB.getAutoUpdate()}catch(e){}
   renderProjects();sheet.classList.add('open');
 }
 function closeSheet(){
@@ -812,6 +842,7 @@ function closeSheet(){
   S.set.small=num($('#sSmall').value,5,1,60);S.set.big=num($('#sBig').value,10,1,120);
   S.set.prefix=slug($('#sPrefix').value)||'zapas';S.set.merge=$('#sMerge').checked;
   ls.set('h28:set',S.set);
+  try{if(AB)AB.setAutoUpdate($('#sAuto').checked)}catch(e){}
   sheet.classList.remove('open');updateStepLabels();renderMarks();
 }
 $('#btnSet').onclick=openSheet;$('#bClose').onclick=closeSheet;

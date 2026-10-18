@@ -38,7 +38,7 @@ object Clipper {
         ranges: List<Pair<Long, Long>>,
         outName: String,
         onProgress: (Int) -> Unit
-    ) {
+    ): Uri {
         require(ranges.isNotEmpty()) { "no ranges" }
 
         val resolver = ctx.contentResolver
@@ -198,5 +198,6 @@ object Clipper {
                 }
             }
         }
+        return outUri!!
     }
 }
