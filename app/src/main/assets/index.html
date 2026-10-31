@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="sk">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -247,12 +247,51 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
   #toasts{bottom:auto;top:12px}
   #flash{display:none}
 }
+/* compact-mobile: portrait phones only */
+@media (max-width:699px) and (orientation:portrait){
+  header{padding:2px 8px;gap:4px}
+  header .ibtn{height:34px;min-width:36px;padding:0 6px;border-radius:10px}
+  .logo{font-size:16px}
+  .stage{padding:6px 10px 0}
+  .vwrap{max-height:30vh;border-radius:10px}
+  .vwrap:has(#emptyV:not([style*="none"])){aspect-ratio:auto;height:140px}
+  .empty-v{gap:4px;padding:8px;font-size:12px;line-height:1.3}
+  .empty-v .hint{margin:2px 0 4px!important;font-size:10px}
+  .btn-main{min-height:40px;padding:0 16px;border-radius:12px}
+  .ctrl{margin:6px 10px 0;padding:4px 6px;border-radius:14px}
+  .seek,.seek input{height:28px}
+  .tick{top:2px;height:22px}
+  .seek input::-webkit-slider-thumb{width:20px;height:20px;margin-top:-7px}
+  .chip{min-height:32px;min-width:40px;padding:0 8px;font-size:11px}
+  .transport{margin:2px 0;gap:4px}
+  .transport .ibtn{height:36px;font-size:12px}
+  .volc .ibtn{height:30px}
+  .markbtn{min-height:40px;font-size:13px}
+  .side{padding:6px 10px 8px}
+  .psec{margin-bottom:6px}
+  #recent .ghost{min-height:34px!important;margin-bottom:4px!important;padding:0 10px;font-size:12px;border-radius:10px}
+  #recent .prow-h{margin-bottom:4px;font-size:13px}
+  .hdr-row{margin:2px 0 6px;gap:6px}
+  .hdr-row h2{font-size:14px}
+  .mark{padding:6px;margin-bottom:6px;border-radius:12px}
+  .mark .r2{margin-top:4px;gap:6px}
+  .mark input.nm{height:38px}
+  .tbtn{height:38px;min-width:56px}
+  .cb{width:38px;height:38px}
+  .num{height:34px;width:52px}
+  .mark .r2 .ibtn{height:36px;min-width:38px}
+  .empty{padding:12px 8px}
+  .by{margin-top:2px}
+  .foot{padding:6px 10px}
+  #bExport{min-height:42px}
+  #toasts{bottom:calc(70px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">hl<b>28</b></div>
+  <div class="logo">hl<b>28</b><span style="font-size:9px;font-weight:600;letter-spacing:.08em;border:1px solid var(--mut);color:var(--mut);border-radius:4px;padding:1px 4px;margin-left:6px;vertical-align:middle">BETA</span></div>
   <div class="vname" id="vname"></div>
   <button class="ibtn" id="btnGal" data-ia="gallery" aria-label="Gallery"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
   <button class="ibtn" id="btnOpen" data-ia="open" aria-label="Open"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
@@ -266,6 +305,7 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
       <div class="vstat" id="vstat" hidden></div>
       <div class="empty-v" id="emptyV">
         <div data-i="noVideo"></div>
+        <div class="hint" data-i="betaNote" style="margin:6px 0 10px"></div>
         <button class="btn-main" id="btnOpen2"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-i="open"></span></button>
       </div>
       <div class="flash" id="flash"></div>
@@ -335,7 +375,7 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
       <div class="prow-h"><b data-i="projects"></b><button class="chip on" id="bNewProj" data-i="newProject"></button></div>
       <div class="plist" id="plist"></div>
     </div>
-    <div class="f"><label for="sLang" data-i="lang"></label><select id="sLang"><option value="sk">Slovenčina</option><option value="en">English</option></select></div>
+    <div class="f"><label for="sLang" data-i="lang"></label><select id="sLang"><option value="en">English</option><option value="sk">Slovenčina</option></select></div>
     <div class="f"><label for="sDelay" data-i="delay"></label><input type="number" id="sDelay" min="0" max="20" inputmode="numeric"></div>
     <div class="f"><label for="sBefore" data-i="before"></label><input type="number" id="sBefore" min="0" max="300" inputmode="numeric"></div>
     <div class="f"><label for="sAfter" data-i="after"></label><input type="number" id="sAfter" min="0" max="300" inputmode="numeric"></div>
@@ -440,6 +480,7 @@ sk:{noVideo:'Otvor video zo zariadenia (mp4). Nič sa nenahráva.',open:'Otvori�
  updDl:'Sťahujem {0} %',updAllow:'Povoľ inštaláciu z tejto appky a skús znova.',updDlErr:'Sťahovanie zlyhalo.',
  build:'build {0}',reopenFail:'Naposledy otvorené video už nie je dostupné.',clip:'klip',
  q:['Gól','Šanca','Zákrok','Faul'],preview:'Prehrať klip',del:'Zmazať',jump:'Skoč na značku',sel:'Vybrať',
+ betaNote:'Beta verzia: aplikácia sa stále testuje a vyvíja. Ďakujeme za spätnú väzbu.',
  helpMark:'Značka pri {0}'},
 en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Open video',mark:'MARK',marks:'Marks',all:'All',none:'None',
  settings:'Settings',before:'Seconds before mark',after:'Seconds after mark',stepSmall:'Small skip (s)',stepBig:'Big skip (s)',
@@ -455,9 +496,10 @@ en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Op
  updDl:'Downloading {0}%',updAllow:'Allow installs from this app, then try again.',updDlErr:'Download failed.',
  build:'build {0}',reopenFail:'The last opened video is no longer available.',clip:'clip',
  q:['Goal','Chance','Save','Foul'],preview:'Play clip',del:'Delete',jump:'Jump to mark',sel:'Select',
+ betaNote:'Beta version: the app is still being tested and developed. Feedback is welcome.',
  helpMark:'Mark at {0}'}
 };
-const DEF={quick:null,delay:0,before:15,after:15,small:5,big:10,merge:false,prefix:'zapas',mode:'separate'};
+const DEF={quick:null,delay:0,before:15,after:15,small:5,big:10,merge:false,prefix:'match',mode:'separate'};
 
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s);
@@ -467,7 +509,7 @@ const ls={
 };
 const AB=window.AndroidBridge||null;
 const S={
-  lang:ls.get('h28:lang','sk'),
+  lang:ls.get('h28:lang','en'),
   set:Object.assign({},DEF,ls.get('h28:set',{})),
   video:null,proj:null,relink:null,projects:ls.get('h28:projects',[]),marks:[],nextId:1,rate:1,exp:null,update:null,lastMark:null,preview:null,seeking:false
 };
