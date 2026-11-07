@@ -422,6 +422,29 @@ html.fs body{background:#000}
 .sg[data-g="proj"] .prow-h b{display:none}
 .sg[data-g="proj"] .prow-h{justify-content:flex-end}
 .webmode .sg[data-g="upd"]{display:none}
+/* ---- v7: performance + line icons ---- */
+.sgi{color:var(--acc2)}
+.sgi svg{width:20px;height:20px}
+.ibtn,.chip,.ghost,.tbtn{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.10);background:var(--glass),color-mix(in srgb,var(--bg3) 70%,transparent)}
+.ibtn:active,.chip:active,.ghost:active,.tbtn:active,.btn-main:active{filter:none;transform:scale(.97);opacity:.85}
+.chip.on,.btn-main,.markbtn{box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+.mark,.xrow,.prj,.folder,.exp,.sugg,.updin{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.mark.new{box-shadow:0 0 0 1px var(--acc)}
+body{background:var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 38% at 12% 0%,rgba(var(--rgb),var(--glow)),transparent 70%),radial-gradient(55% 40% at 100% 28%,rgba(var(--rgb2),var(--glow2)),transparent 70%)}
+html.fs body::before{display:none}
+@media (orientation:landscape) and (max-height:520px){body::before{display:none}}
+.ctrl,.quick,.flash,.vol,.toast,.panel{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.flash{background:rgba(20,20,19,.88)}
+.vol{background:rgba(20,20,19,.85)}
+.toast{background:color-mix(in srgb,var(--bg3) 94%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
+.panel{background:color-mix(in srgb,var(--bg2) 97%,transparent)}
+@media not all and (orientation:landscape) and (max-height:520px){
+  html:not(.fs) .ctrl{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+}
+html.fs .ctrl,html.fs .quick{background:rgba(20,20,19,.66)}
+.nav{-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 4px 16px rgba(0,0,0,.35)}
+.nav #bExport{box-shadow:none}
 </style>
 </head>
 <body>
@@ -1261,7 +1284,7 @@ $('#btnSet').addEventListener('click',renderThemes);
  G.forEach(([k,key,ic,items])=>{
   const g=document.createElement('div');g.className='sg'+(st[k]?' open':'');g.dataset.g=k;
   const h=document.createElement('button');h.className='sgh';h.setAttribute('aria-expanded',!!st[k]);
-  h.innerHTML='<span class="sgi">'+ic+'</span><span class="sgt" data-i="'+key+'"></span><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+  h.innerHTML='<span class="sgi"><svg class="i" viewBox="0 0 24 24">'+({"look": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4\"/>", "marks": "<path d=\"M5 21V4m0 0h11l-2 4 2 4H5\"/>", "play": "<path d=\"M5 5l9 7-9 7zM18 5v14\"/>", "proj": "<path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>", "upd": "<path d=\"M12 3v12m0 0l-4-4m4 4l4-4M4 21h16\"/>", "data": "<path d=\"M4 7h16v4H4zM6 11v9h12v-9M10 15h4\"/>"})[k]+'</svg></span><span class="sgt" data-i="'+key+'"></span><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
   h.querySelector('.sgt').textContent=t(key);
   const b=document.createElement('div');b.className='sgb';
   items.forEach(e=>{if(e)b.appendChild(e)});
