@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#141413">
 <title>highlights28</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#141413;--bg2:#1d1c1a;--bg3:#272623;--line:#3a3834;--tx:#faf9f5;--mut:#a8a69c;
@@ -286,6 +286,34 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
   #bExport{min-height:42px}
   #toasts{bottom:calc(70px + env(safe-area-inset-bottom))}
 }
+/* ---- v2 design (inspired by MyWorkout28) ---- */
+:root{--mono:'DM Sans',system-ui,-apple-system,sans-serif;--hair:rgba(255,255,255,.075);--r-card:20px;
+  --card-shadow:0 1px 0 rgba(255,255,255,.035) inset,0 12px 30px -16px rgba(0,0,0,.75)}
+html,body{font-size:15px}
+.mark,.xrow,.folder,.prj,.exp,.sugg,.updin,.upd{border-color:var(--hair);border-radius:var(--r-card);box-shadow:var(--card-shadow)}
+.mark{padding:10px 12px}
+.mark.new{box-shadow:0 0 0 1px var(--acc),var(--card-shadow)}
+.ctrl{border-radius:22px;border-color:var(--hair)}
+.vwrap{border-radius:var(--r-card)}
+.onb .card,.helpov .card{border-radius:24px;border-color:var(--hair)}
+.panel{border-radius:24px 24px 0 0}
+.ibtn{border-radius:14px;border-color:var(--hair)}
+.chip{border-color:var(--hair)}
+.btn-main{border-radius:16px;box-shadow:0 8px 20px -10px rgba(232,230,220,.45)}
+.ghost{border-radius:16px;border-color:var(--hair)}
+.mark .r2{margin-top:2px}
+.mark .range{margin-left:auto;cursor:pointer;padding:6px 4px;border-radius:8px}
+.mark .range::after{content:' ▾'}
+.mark.open .range::after{content:' ▴'}
+.mark .r3{display:none;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:12px;color:var(--mut)}
+.mark.open .r3{display:flex}
+.mark .r1 .ibtn{min-width:40px;width:40px;height:40px;padding:0}
+@media (max-width:699px) and (orientation:portrait){
+  .mark .r1 .ibtn{min-width:36px;width:36px;height:36px}
+  .mark .r1{gap:4px}
+  .mark input.nm{min-width:0}
+}
+#bExport{border-radius:18px;min-height:48px}
 </style>
 </head>
 <body>
@@ -295,6 +323,7 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
   <div class="vname" id="vname"></div>
   <button class="ibtn" id="btnGal" data-ia="gallery" aria-label="Gallery"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
   <button class="ibtn" id="btnOpen" data-ia="open" aria-label="Open"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+  <button class="ibtn" id="btnShare" aria-label="Share app"><svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button>
   <button class="ibtn" id="btnSet" data-ia="settings" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 
@@ -393,7 +422,7 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
     <div class="f" id="fAuto"><label for="sAuto" data-i="autoUpd"></label><input type="checkbox" id="sAuto"></div>
     <div class="hint" data-i="hintBefore"></div>
     <div class="stack">
-      <button class="ghost" id="bBackup" data-i="backup"></button>
+      <button class="ghost" id="bShareS" data-i="shareApp"></button><button class="ghost" id="bBackup" data-i="backup"></button>
       <button class="ghost" id="bRestore" data-i="restore"></button>
       <button class="ghost" id="bTips" data-i="tips"></button>
       <button class="ghost" id="bCheckUpd" data-i="checkUpd"></button>
@@ -481,7 +510,7 @@ sk:{noVideo:'Otvor video zo zariadenia (mp4). Nič sa nenahráva.',open:'Otvori�
  build:'build {0}',reopenFail:'Naposledy otvorené video už nie je dostupné.',clip:'klip',
  q:['Gól','Šanca','Zákrok','Faul'],preview:'Prehrať klip',del:'Zmazať',jump:'Skoč na značku',sel:'Vybrať',
  betaNote:'Beta verzia: aplikácia sa stále testuje a vyvíja. Ďakujeme za spätnú väzbu.',
- helpMark:'Značka pri {0}'},
+ helpMark:'Značka pri {0}',shareApp:'Zdieľať appku',shareText:'highlights28: označ góly a šance v zápase a exportuj krátke klipy. Nič sa nenahráva.',linkCopied:'Odkaz skopírovaný',timing:'Čas klipu'},
 en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Open video',mark:'MARK',marks:'Marks',all:'All',none:'None',
  settings:'Settings',before:'Seconds before mark',after:'Seconds after mark',stepSmall:'Small skip (s)',stepBig:'Big skip (s)',
  prefix:'Default clip name',merge:'Merge overlapping clips',volKeys:'Volume: up = mark, down = −big skip',autoUpd:'Auto-update (Wi-Fi)',lang:'Language',updChecking:'Checking…',updCurrent:'You are up to date (build {0})',setStart:'Start here',setEnd:'End here',editClip:'Edit',zoom:'Zoom',trimStart:'Start',trimEnd:'End',modeFast:'Fast (lossless)',modePrecise:'Precise (re-encode)',newName:'New name',cancel:'Cancel',saveEdit:'Save as new',editBusy:'Processing…',editDone:'Edited clip saved',editErr:'Edit failed ({0})',renameFail:'Rename failed',volume:'Volume {0}%',allFolders:'Folders',gallery:'Gallery',noClips:'No exported clips yet.',noProj:'No project',shareAll:'Share all',delClip:'Delete',delSure:'Really delete?',showClips:'Show clips',backup:'Save backup',restore:'Restore backup',backupSaved:'Backup saved',backupFail:'Backup failed',backupBad:'Invalid backup file',restored:'Backup restored',delay:'Reaction delay (s)',prevM:'Previous mark',nextM:'Next mark',tips:'Show tips',onbNext:'Next',onbSkip:'Skip',onbDone:'Done',clipsN:'{0} clips',clipsN1:'{0} clip',clipsN2:'{0} clips',onb:[['Open a video','Tap the folder icon and pick a match from your phone. Nothing is uploaded. Every video is a project and saves itself.'],['Add marks','While watching tap MARK. Pick a name (Goal, Chance…) right away or undo the mark. Set a reaction delay in settings.'],['Landscape','Rotate the phone: tap left/right = ±5 s, centre = play/pause, thin bar at the bottom. Tap a mark on the slider to jump to it.'],['Audio suggestions','The Suggest button finds whistles and loud moments. Confirm with ✓ or dismiss.'],['Export and gallery','Export opens a window with clip names. Finished clips are in the gallery, in a folder per project, ready to share.']],manageMarks:'Manage marks ({0})',clearMarks:'Delete all',clearSugg:'Clear suggestions',noMarks:'No marks yet.',marksCleared:'Marks deleted',suggest:'Suggest',suggN:'Suggestions ({0})',acceptAll:'Accept all',dismissAll:'Dismiss',kindWhistle:'whistle',kindNoise:'noise',analyzing:'Analyzing {0}%',noSugg:'Nothing stood out.',suggFound:'Suggestions found: {0}',analyzeErr:'Analysis failed ({0})',quickNames:'Quick mark names',resetQ:'Defaults',addQ:'+ Add',token:'GitHub token',tokenHint:'Only needed if the repository is private (token with Contents: read). Stored on this phone only.',resumed:'Resuming at {0}',share:'Share',recent:'Recent projects',
@@ -497,7 +526,7 @@ en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Op
  build:'build {0}',reopenFail:'The last opened video is no longer available.',clip:'clip',
  q:['Goal','Chance','Save','Foul'],preview:'Play clip',del:'Delete',jump:'Jump to mark',sel:'Select',
  betaNote:'Beta version: the app is still being tested and developed. Feedback is welcome.',
- helpMark:'Mark at {0}'}
+ helpMark:'Mark at {0}',shareApp:'Share app',shareText:'highlights28: mark goals and chances in a match and export short clips. Nothing is uploaded.',linkCopied:'Link copied',timing:'Clip timing'}
 };
 const DEF={quick:null,delay:0,before:15,after:15,small:5,big:10,merge:false,prefix:'match',mode:'separate'};
 
@@ -1077,9 +1106,9 @@ function renderMarks(scrollNew){
     const rg=document.createElement('span');rg.className='range';rg.textContent=rangeTxt(m);
     const pv=document.createElement('button');pv.className='ibtn';pv.innerHTML=ICON.play;pv.setAttribute('aria-label',t('preview'));pv.onclick=()=>playClip(m);
     const dl=document.createElement('button');dl.className='ibtn';dl.innerHTML=ICON.trash;dl.setAttribute('aria-label',t('del'));dl.onclick=()=>delMark(m);
-    r2.append(lb,nb,lb2,na,lb3,rg,pv,dl);
+    r1.append(pv,dl);const r3=document.createElement('div');r3.className='r3';r3.append(nb,lb2,na,lb3);rg.setAttribute('role','button');rg.tabIndex=0;rg.title=t('timing');rg.onclick=()=>c.classList.toggle('open');r2.append(lb,rg);
 
-    c.append(r1,r2);list.appendChild(c);
+    c.append(r1,r2,r3);list.appendChild(c);
   });
   if(scrollNew){const n=list.querySelector('.new');if(n)n.scrollIntoView({block:'nearest',behavior:'smooth'})}
   renderExport();
@@ -1087,6 +1116,14 @@ function renderMarks(scrollNew){
 function rangeTxt(m){const r=clipRange(m);return fmt(r.s)+'–'+fmt(r.e)}
 $('#bAll').onclick=()=>{S.marks.forEach(m=>m.sel=true);saveMarks();renderMarks();renderTicks()};
 $('#bNone').onclick=()=>{S.marks.forEach(m=>m.sel=false);saveMarks();renderMarks();renderTicks()};
+const SHARE_URL='https://dvaosem.com/hl28/';
+async function shareApp(){
+  const d={title:'highlights28',text:t('shareText'),url:SHARE_URL};
+  try{if(navigator.share){await navigator.share(d);return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(SHARE_URL);toast(t('linkCopied'),'ok')}
+  catch(e){try{const ta=document.createElement('textarea');ta.value=SHARE_URL;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast(t('linkCopied'),'ok')}catch(_){toast(SHARE_URL,'info')}}
+}
+$('#btnShare').onclick=shareApp;$('#bShareS').onclick=shareApp;
 $('#bMark').onclick=addMark;
 
 /* ---------- export ---------- */
