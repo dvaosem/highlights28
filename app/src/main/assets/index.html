@@ -480,6 +480,54 @@ html.fs .ctrl,html.fs .quick{background:rgba(20,20,19,.66)}
 .reel-bar .ibtn{width:46px;height:40px;min-width:0}
 @media (orientation:landscape) and (max-height:520px){.reel-bar{bottom:64px}.reel-top{top:20px}}
 html.fs .reel-bar{bottom:80px}
+/* ---- v10: look & motion ---- */
+.empty-v{background:radial-gradient(120% 90% at 50% 130%,rgba(var(--rgb),.42),transparent 62%),url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 400 225%27 preserveAspectRatio=%27xMidYMid slice%27%3E%3Cg fill=%27none%27 stroke=%27white%27 stroke-opacity=%27.14%27 stroke-width=%272%27%3E%3Crect x=%2714%27 y=%2714%27 width=%27372%27 height=%27197%27 rx=%274%27/%3E%3Cpath d=%27M200 14v197%27/%3E%3Ccircle cx=%27200%27 cy=%27112%27 r=%2730%27/%3E%3Crect x=%2714%27 y=%2762%27 width=%2756%27 height=%27101%27/%3E%3Crect x=%2714%27 y=%2788%27 width=%2722%27 height=%2749%27/%3E%3Crect x=%27330%27 y=%2762%27 width=%2756%27 height=%27101%27/%3E%3Crect x=%27364%27 y=%2788%27 width=%2722%27 height=%2749%27/%3E%3Cpath d=%27M70 92a30 30 0 0 1 0 41M330 92a30 30 0 0 0 0 41%27/%3E%3C/g%3E%3Ccircle cx=%27200%27 cy=%27112%27 r=%273%27 fill=%27white%27 fill-opacity=%27.25%27/%3E%3C/svg%3E") center/cover no-repeat,linear-gradient(180deg,#0a0d0c,#0d1210)}
+#btnOpen2{position:relative}
+#btnOpen2::after{content:"";position:absolute;inset:-5px;border-radius:21px;border:2px solid rgba(var(--rgb),.7);pointer-events:none;animation:ring 2.4s ease-out infinite}
+@keyframes ring{0%{transform:scale(.94);opacity:.85}100%{transform:scale(1.14);opacity:0}}
+.logo,.logo b{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.logo span{-webkit-text-fill-color:var(--mut)}
+.vwrap::after{content:"";position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:3px solid var(--acc);opacity:0;pointer-events:none}
+.vwrap.burst::after{animation:burst .7s ease-out}
+@keyframes burst{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.6)}}
+.mark.new{animation:markin .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes markin{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.sheet.open .panel{animation:sheetup .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes sheetup{from{transform:translateY(28px);opacity:0}}
+.nav .ni svg{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.nav .ni.active svg{transform:translateY(-2px) scale(1.12)}
+.nav .ni span{transition:color .2s}
+@media (prefers-reduced-motion:reduce){#btnOpen2::after,.vwrap.burst::after,.mark.new,.sheet.open .panel{animation:none}}
+/* ---- v11: more breathing room (portrait phones) ---- */
+@media (max-width:699px) and (orientation:portrait){
+  header{padding:8px 14px;gap:8px}
+  .stage{padding:12px 16px 0}
+  .vwrap{max-height:32vh}
+  .vwrap:has(#emptyV:not([style*="none"])){height:190px}
+  .empty-v{gap:12px;padding:16px}
+  .empty-v .hint{margin:2px 0 6px!important}
+  .ctrl{margin:14px 16px 0;padding:12px 14px;border-radius:24px}
+  .seek,.seek input{height:34px}
+  .row.between{margin:4px 0 6px}
+  .transport{gap:8px;margin:8px 0 10px}
+  .transport .ibtn{height:42px}
+  .markbtn{min-height:52px;margin-top:4px}
+  .quick{margin-top:10px;gap:8px}
+  .side{padding:18px 16px 20px}
+  .psec{margin-bottom:16px}
+  #recent .ghost{min-height:44px!important;margin-bottom:8px!important;padding:0 14px;font-size:13px}
+  #recent .prow-h{margin-bottom:8px}
+  .hdr-row{margin:6px 0 14px;gap:8px}
+  .reelbtn{margin:0 0 14px}
+  .tags{margin-bottom:12px}
+  .mark{padding:12px 14px;margin-bottom:12px}
+  .mark .r2{margin-top:6px}
+  .empty{padding:26px 14px}
+  .by{margin-top:18px}
+  .sg{margin-bottom:12px}
+  .sgh{padding:14px 16px}
+  .sgb{padding:0 16px 14px}
+}
 </style>
 </head>
 <body>
@@ -944,7 +992,7 @@ function addMark(){
   S.marks.push(m);S.marks.sort((a,b)=>a.t-b.t);
   saveMarks();S.lastMark=m.id;renderMarks(true);renderTicks();showQuick();
   if(AB&&AB.vibrate)AB.vibrate(35);else if(navigator.vibrate)navigator.vibrate(30);
-  flashMsg(t('marked',fmt(m.t)));
+  flashMsg(t('marked',fmt(m.t)));burst();
   {const mb=$('#bMark'),sp=mb.querySelector('span');mb.classList.add('ok');sp.textContent='✓ '+fmt(m.t);clearTimeout(mb._t);mb._t=setTimeout(()=>{mb.classList.remove('ok');sp.textContent=t('mark')},1300)}
   // okamžité zrušenie pri omyle (funguje aj v landscape, kde nie je zoznam)
   toast(t('marked',fmt(m.t)),'ok',{label:t('undo'),fn:()=>{
@@ -1313,6 +1361,7 @@ function applyTheme(k,save){if(!THEMES[k])k='green';document.documentElement.set
 function renderThemes(){const box=$('#themes');if(!box)return;box.innerHTML='';const cur=ls.get('h28:theme','green');
   Object.entries(THEMES).forEach(([k,o])=>{const b=document.createElement('button');b.className='thb'+(k===cur?' on':'');b.style.background='linear-gradient(135deg,'+o.c[0]+','+o.c[1]+')';b.setAttribute('aria-label',t(o.n));b.title=t(o.n);b.onclick=()=>{applyTheme(k,true);renderThemes()};box.appendChild(b)})}
 applyTheme(ls.get('h28:theme','green'),false);
+function burst(){const w=$('#vwrap');if(!w)return;w.classList.remove('burst');void w.offsetWidth;w.classList.add('burst')}
 /* ---- reel: play all selected clips back-to-back ---- */
 const R={on:false,clips:[],i:0};
 function updReelBtn(){try{const b=$('#bReel');if(!b)return;const sel=selected();if(!S.video||!sel.length||!(v.duration>0)){b.hidden=true;return}
