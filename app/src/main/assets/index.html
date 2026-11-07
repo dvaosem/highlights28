@@ -461,6 +461,25 @@ html.fs .ctrl,html.fs .quick{background:rgba(20,20,19,.66)}
 .panel{-webkit-backdrop-filter:blur(28px) saturate(180%)!important;backdrop-filter:blur(28px) saturate(180%)!important;background:color-mix(in srgb,var(--bg2) 88%,transparent)}
 .panel.full{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--bg)}
 .nav{-webkit-backdrop-filter:blur(32px) saturate(200%);backdrop-filter:blur(32px) saturate(200%);box-shadow:0 8px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.2)}
+/* ---- v9: highlight reel ---- */
+.reelbtn{width:100%;min-height:50px;margin:2px 0 10px;display:flex;align-items:center;justify-content:center;gap:10px;font:800 14px var(--disp);letter-spacing:.03em;border-radius:16px}
+.reelbtn[hidden],.reel[hidden]{display:none!important}
+.reelbtn svg{width:20px;height:20px;fill:currentColor;stroke:none}
+.reel{position:absolute;inset:0;z-index:6;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 26%,transparent 68%,rgba(0,0,0,.6))}
+.reel button{pointer-events:auto}
+.reel-seg{position:absolute;top:8px;left:10px;right:10px;display:flex;gap:4px}
+.reel-seg i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden}
+.reel-seg i b{display:block;height:100%;width:0;background:var(--grad)}
+.reel-top{position:absolute;top:16px;left:12px;right:8px;display:flex;align-items:center;justify-content:space-between;font:700 13px var(--disp);color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.reel-top .ibtn{width:38px;height:36px;min-width:0}
+.reel-card{position:absolute;left:0;right:0;top:36%;text-align:center;font:800 clamp(26px,9vw,54px)/1.05 var(--disp);letter-spacing:.06em;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.65);opacity:0;pointer-events:none}
+.reel-card small{display:block;margin-bottom:6px;font:700 13px var(--mono);letter-spacing:.24em;color:var(--acc2)}
+.reel-card.go{animation:reelcard 1.5s ease both}
+@keyframes reelcard{0%{opacity:0;transform:translateY(12px) scale(.96)}18%{opacity:1;transform:none}72%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+.reel-bar{position:absolute;bottom:8px;left:0;right:0;display:flex;gap:10px;justify-content:center}
+.reel-bar .ibtn{width:46px;height:40px;min-width:0}
+@media (orientation:landscape) and (max-height:520px){.reel-bar{bottom:64px}.reel-top{top:20px}}
+html.fs .reel-bar{bottom:80px}
 </style>
 </head>
 <body>
@@ -486,6 +505,16 @@ html.fs .ctrl,html.fs .quick{background:rgba(20,20,19,.66)}
       </div>
       <div class="flash" id="flash"></div>
       <div class="vol" id="volHud"></div>
+      <div class="reel" id="reel" hidden>
+        <div class="reel-seg" id="reelSeg"></div>
+        <div class="reel-top"><span id="reelT"></span><button class="ibtn" id="reelX" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="reel-card" id="reelCard"></div>
+        <div class="reel-bar">
+          <button class="ibtn" id="reelPrev" aria-label="Prev"><svg class="i" viewBox="0 0 24 24"><path d="M6 5v14M18 5l-9 7 9 7z"/></svg></button>
+          <button class="ibtn" id="reelPlay" aria-label="Play"></button>
+          <button class="ibtn" id="reelNext" aria-label="Next"><svg class="i" viewBox="0 0 24 24"><path d="M18 5v14M6 5l9 7-9 7z"/></svg></button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -521,6 +550,7 @@ html.fs .ctrl,html.fs .quick{background:rgba(20,20,19,.66)}
       <button class="chip" id="bAll" data-i="all"></button>
       <button class="chip" id="bNone" data-i="none"></button>
     </div>
+    <button class="btn-main reelbtn" id="bReel" hidden><svg class="i" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><span id="bReelT"></span></button>
     <div id="tags" class="tags" hidden></div>
     <div id="sugg" class="sugg" hidden></div>
     <div id="list"></div>
@@ -663,7 +693,7 @@ sk:{noVideo:'Otvor video zo zariadenia (mp4). Nič sa nenahráva.',open:'Otvori�
  build:'build {0}',reopenFail:'Naposledy otvorené video už nie je dostupné.',clip:'klip',
  q:['Gól','Šanca','Zákrok','Faul'],preview:'Prehrať klip',del:'Zmazať',jump:'Skoč na značku',sel:'Vybrať',
  betaNote:'Beta verzia: aplikácia sa stále testuje a vyvíja. Ďakujeme za spätnú väzbu.',
- helpMark:'Značka pri {0}',shareApp:'Zdieľať appku',theme:'Farebný motív',thGreen:'Zelená',thBlue:'Modrá',thDark:'Tmavá',thWine:'Vínová',gLook:'Vzhľad a jazyk',gMarks:'Značky a klipy',gPlay:'Prehrávanie',gProj:'Projekty',gUpd:'Aktualizácie',gData:'Zálohy, tipy a zdieľanie',shareText:'highlights28: označ góly a šance v zápase a exportuj krátke klipy. Nič sa nenahráva.',linkCopied:'Odkaz skopírovaný',timing:'Čas klipu',navVideo:'Video'},
+ helpMark:'Značka pri {0}',shareApp:'Zdieľať appku',theme:'Farebný motív',thGreen:'Zelená',thBlue:'Modrá',thDark:'Tmavá',thWine:'Vínová',gLook:'Vzhľad a jazyk',gMarks:'Značky a klipy',gPlay:'Prehrávanie',gProj:'Projekty',gUpd:'Aktualizácie',gData:'Zálohy, tipy a zdieľanie',reelBtn:'Prehrať reel',reelDone:'Reel dohraný',reelReplay:'Znova',shareText:'highlights28: označ góly a šance v zápase a exportuj krátke klipy. Nič sa nenahráva.',linkCopied:'Odkaz skopírovaný',timing:'Čas klipu',navVideo:'Video'},
 en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Open video',mark:'MARK',marks:'Marks',all:'All',none:'None',
  settings:'Settings',before:'Seconds before mark',after:'Seconds after mark',stepSmall:'Small skip (s)',stepBig:'Big skip (s)',
  prefix:'Default clip name',merge:'Merge overlapping clips',volKeys:'Volume: up = mark, down = −big skip',autoUpd:'Auto-update (Wi-Fi)',lang:'Language',updChecking:'Checking…',updCurrent:'You are up to date (build {0})',setStart:'Start here',setEnd:'End here',editClip:'Edit',zoom:'Zoom',trimStart:'Start',trimEnd:'End',modeFast:'Fast (lossless)',modePrecise:'Precise (re-encode)',newName:'New name',cancel:'Cancel',saveEdit:'Save as new',editBusy:'Processing…',editDone:'Edited clip saved',editErr:'Edit failed ({0})',renameFail:'Rename failed',volume:'Volume {0}%',allFolders:'Folders',gallery:'Gallery',noClips:'No exported clips yet.',noProj:'No project',shareAll:'Share all',delClip:'Delete',delSure:'Really delete?',showClips:'Show clips',backup:'Save backup',restore:'Restore backup',backupSaved:'Backup saved',backupFail:'Backup failed',backupBad:'Invalid backup file',restored:'Backup restored',delay:'Reaction delay (s)',prevM:'Previous mark',nextM:'Next mark',tips:'Show tips',onbNext:'Next',onbSkip:'Skip',onbDone:'Done',clipsN:'{0} clips',clipsN1:'{0} clip',clipsN2:'{0} clips',onb:[['Open a video','Tap the folder icon and pick a match from your phone. Nothing is uploaded. Every video is a project and saves itself.'],['Add marks','While watching tap MARK. Pick a name (Goal, Chance…) right away or undo the mark. Set a reaction delay in settings.'],['Landscape','Rotate the phone: tap left/right = ±5 s, centre = play/pause, thin bar at the bottom. Tap a mark on the slider to jump to it.'],['Audio suggestions','The Suggest button finds whistles and loud moments. Confirm with ✓ or dismiss.'],['Export and gallery','Export opens a window with clip names. Finished clips are in the gallery, in a folder per project, ready to share.']],manageMarks:'Manage marks ({0})',clearMarks:'Delete all',clearSugg:'Clear suggestions',noMarks:'No marks yet.',marksCleared:'Marks deleted',suggest:'Suggest',suggN:'Suggestions ({0})',acceptAll:'Accept all',dismissAll:'Dismiss',kindWhistle:'whistle',kindNoise:'noise',analyzing:'Analyzing {0}%',noSugg:'Nothing stood out.',suggFound:'Suggestions found: {0}',analyzeErr:'Analysis failed ({0})',quickNames:'Quick mark names',resetQ:'Defaults',addQ:'+ Add',token:'GitHub token',tokenHint:'Only needed if the repository is private (token with Contents: read). Stored on this phone only.',resumed:'Resuming at {0}',share:'Share',recent:'Recent projects',
@@ -679,7 +709,7 @@ en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Op
  build:'build {0}',reopenFail:'The last opened video is no longer available.',clip:'clip',
  q:['Goal','Chance','Save','Foul'],preview:'Play clip',del:'Delete',jump:'Jump to mark',sel:'Select',
  betaNote:'Beta version: the app is still being tested and developed. Feedback is welcome.',
- helpMark:'Mark at {0}',shareApp:'Share app',theme:'Colour theme',thGreen:'Green',thBlue:'Blue',thDark:'Dark',thWine:'Wine',gLook:'Appearance & language',gMarks:'Marks & clips',gPlay:'Playback',gProj:'Projects',gUpd:'Updates',gData:'Backup, tips & sharing',shareText:'highlights28: mark goals and chances in a match and export short clips. Nothing is uploaded.',linkCopied:'Link copied',timing:'Clip timing',navVideo:'Video'}
+ helpMark:'Mark at {0}',shareApp:'Share app',theme:'Colour theme',thGreen:'Green',thBlue:'Blue',thDark:'Dark',thWine:'Wine',gLook:'Appearance & language',gMarks:'Marks & clips',gPlay:'Playback',gProj:'Projects',gUpd:'Updates',gData:'Backup, tips & sharing',reelBtn:'Play reel',reelDone:'Reel finished',reelReplay:'Replay',shareText:'highlights28: mark goals and chances in a match and export short clips. Nothing is uploaded.',linkCopied:'Link copied',timing:'Clip timing',navVideo:'Video'}
 };
 const DEF={quick:null,delay:0,before:15,after:15,small:5,big:10,merge:false,prefix:'match',mode:'separate'};
 
@@ -1283,6 +1313,37 @@ function applyTheme(k,save){if(!THEMES[k])k='green';document.documentElement.set
 function renderThemes(){const box=$('#themes');if(!box)return;box.innerHTML='';const cur=ls.get('h28:theme','green');
   Object.entries(THEMES).forEach(([k,o])=>{const b=document.createElement('button');b.className='thb'+(k===cur?' on':'');b.style.background='linear-gradient(135deg,'+o.c[0]+','+o.c[1]+')';b.setAttribute('aria-label',t(o.n));b.title=t(o.n);b.onclick=()=>{applyTheme(k,true);renderThemes()};box.appendChild(b)})}
 applyTheme(ls.get('h28:theme','green'),false);
+/* ---- reel: play all selected clips back-to-back ---- */
+const R={on:false,clips:[],i:0};
+function updReelBtn(){try{const b=$('#bReel');if(!b)return;const sel=selected();if(!S.video||!sel.length||!(v.duration>0)){b.hidden=true;return}
+  const cl=buildClips(sel,true);const tot=cl.reduce((a,c)=>a+(c.e-c.s),0);$('#bReelT').textContent=t('reelBtn')+' \u00B7 '+fmt(tot);b.hidden=false}catch(e){}}
+function reelLabel(c,i){const m=S.marks.find(x=>x.id===c.ids[0]);const n=m&&(m.name||'').trim();return {n:n||(t('clip')+' '+(i+1)),tm:m?fmt(m.t):fmt(c.s)}}
+function reelSegs(){const box=$('#reelSeg');box.innerHTML='';R.clips.forEach(()=>{const i=document.createElement('i');i.appendChild(document.createElement('b'));box.appendChild(i)})}
+function setSeg(p){const k=$('#reelSeg').children;for(let j=0;j<k.length;j++)k[j].firstChild.style.width=(j<R.i?100:j===R.i?p*100:0)+'%'}
+function reelGo(i){
+  if(i>=R.clips.length)return reelEnd(true);if(i<0)i=0;
+  R.i=i;const c=R.clips[i];v.currentTime=c.s;v.play().catch(()=>{});
+  const L=reelLabel(c,i);$('#reelT').textContent=(i+1)+' / '+R.clips.length+' \u00B7 '+L.tm;
+  const card=$('#reelCard');card.innerHTML='<small></small>';card.firstChild.textContent=L.tm;card.append(document.createTextNode(L.n.toUpperCase()));
+  card.classList.remove('go');void card.offsetWidth;card.classList.add('go');setSeg(0);
+}
+function reelStart(){
+  if(!S.video||!(v.duration>0))return toast(t('noVideoToast'),'warn');
+  const sel=selected();if(!sel.length)return toast(t('noneSel'),'warn');
+  closeAll();R.clips=buildClips(sel,true);R.on=true;S.preview=null;reelSegs();$('#reel').hidden=false;$('#reelPlay').innerHTML=ICON.pause;reelGo(0);
+}
+function reelEnd(done){R.on=false;v.pause();$('#reel').hidden=true;if(done)toast(t('reelDone'),'ok',{label:t('reelReplay'),fn:reelStart})}
+v.addEventListener('timeupdate',()=>{if(!R.on)return;const c=R.clips[R.i];if(!c)return;if(v.currentTime>=c.e-0.05)return reelGo(R.i+1);setSeg(Math.max(0,Math.min(1,(v.currentTime-c.s)/(c.e-c.s))))});
+v.addEventListener('ended',()=>{if(R.on)reelGo(R.i+1)});
+v.addEventListener('loadstart',()=>{if(R.on)reelEnd(false)});
+v.addEventListener('loadedmetadata',updReelBtn);
+v.addEventListener('play',()=>{$('#reelPlay').innerHTML=ICON.pause});v.addEventListener('pause',()=>{$('#reelPlay').innerHTML=ICON.play});
+$('#reelX').onclick=()=>reelEnd(false);
+$('#reelNext').onclick=()=>reelGo(R.i+1);
+$('#reelPrev').onclick=()=>{const c=R.clips[R.i];reelGo(v.currentTime-c.s>2?R.i:R.i-1)};
+$('#reelPlay').onclick=()=>{v.paused?v.play().catch(()=>{}):v.pause()};
+$('#bReel').onclick=reelStart;
+$('#seek').addEventListener('input',()=>{if(R.on)reelEnd(false)});
 $('#btnSet').addEventListener('click',renderThemes);
 (()=>{
  const panel=$('#sheet .panel');if(!panel||panel.dataset.grp)return;panel.dataset.grp='1';
@@ -1343,7 +1404,7 @@ function buildClips(sel,forceMerge){
 function selected(){return S.marks.filter(m=>m.sel)}
 function renderExport(){
   const n=selected().length,running=S.exp&&S.exp.state==='running';
-  $('#bExportTxt').textContent=t('export');{const bg=$('#bExpBadge');if(bg){bg.textContent=n;bg.hidden=!n}}
+  $('#bExportTxt').textContent=t('export');{const bg=$('#bExpBadge');if(bg){bg.textContent=n;bg.hidden=!n}}updReelBtn();
   $('#bExport').disabled=!!running;
   const box=$('#exp');
   if(S.exp&&(S.exp.state==='running')){
