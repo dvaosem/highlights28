@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#141413">
-<title>highlights28</title>
+<title>highlights28</title><script>try{var __t=JSON.parse(localStorage.getItem("h28:theme")||"null");if(__t)document.documentElement.setAttribute("data-theme",__t)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -377,6 +377,35 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 html.fs body{padding-bottom:0!important}
 @media (min-width:700px){.nav{left:50%;right:auto;width:min(560px,calc(100% - 20px));border-radius:26px;border:1px solid rgba(255,255,255,.09)}}
 @media (min-width:1000px) and (min-height:521px){.foot{bottom:100px!important}}
+/* ---- v5: colour themes + neutral export tab ---- */
+:root{--acc2:#7fd0ad;--rgb:79,157,124;--rgb2:74,127,148;--g1:#4f9d7c;--g2:#4a7f94;--glow:.24;--glow2:.20;
+  --grad:linear-gradient(135deg,var(--g1),var(--g2));--pri-dim:rgba(var(--rgb),.16)}
+:root[data-theme="blue"]{--bg:#151a21;--bg2:#1c232c;--bg3:#252e3a;--line:#34404f;--acc:#5b95d8;--acc2:#9cc3e6;--rgb:75,134,208;--rgb2:63,162,196;--g1:#4b86d0;--g2:#3fa2c4;--onacc:#07121f}
+:root[data-theme="dark"]{--bg:#1a1a19;--bg2:#242322;--bg3:#2f2d2b;--line:#403d39;--acc:#e9e4da;--acc2:#efebe3;--rgb:233,228,218;--rgb2:201,195,184;--g1:#ece7dc;--g2:#c9c3b8;--onacc:#1d1b19;--glow:.05;--glow2:.04}
+:root[data-theme="wine"]{--bg:#1f1719;--bg2:#291e21;--bg3:#33262a;--line:#46353a;--acc:#d98a9b;--acc2:#e0a9b4;--rgb:209,127,144;--rgb2:176,96,127;--g1:#d17f90;--g2:#b0607f;--onacc:#1d0f13}
+header{background:linear-gradient(180deg,rgba(var(--rgb),.10),transparent)}
+body{background:radial-gradient(60% 38% at 12% 0%,rgba(var(--rgb),var(--glow)),transparent 70%),radial-gradient(55% 40% at 100% 28%,rgba(var(--rgb2),var(--glow2)),transparent 70%),var(--bg) fixed}
+html.fs body{background:#000}
+@media (orientation:landscape) and (max-height:520px){body{background:#000}}
+.ibtn,.chip,.ghost,.tbtn{background:var(--glass),color-mix(in srgb,var(--bg3) 55%,transparent)}
+.chip.on,.btn-main,.markbtn{box-shadow:0 12px 26px -14px var(--acc),inset 0 1px 0 rgba(255,255,255,.28)}
+.markbtn.ok{background:var(--amb);color:#1c1b1a}
+.tbtn{color:var(--acc2)}
+.mark,.xrow,.prj,.folder,.exp,.sugg,.updin{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.018)),color-mix(in srgb,var(--bg2) 82%,transparent)}
+@media not all and (orientation:landscape) and (max-height:520px){
+  html:not(.fs) .ctrl{background:linear-gradient(180deg,color-mix(in srgb,var(--bg3) 62%,transparent),color-mix(in srgb,var(--bg) 55%,transparent))}
+}
+.panel{background:color-mix(in srgb,var(--bg2) 88%,transparent)}
+.toast{background:color-mix(in srgb,var(--bg3) 78%,transparent)}
+.nav{background:linear-gradient(180deg,color-mix(in srgb,var(--bg3) 62%,transparent),color-mix(in srgb,var(--bg) 58%,transparent))}
+.nav .ni.active,.nav #bExport.active{color:var(--acc2);background:linear-gradient(180deg,rgba(var(--rgb),.30),rgba(var(--rgb),.10));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 14px rgba(var(--rgb),.20)}
+.nav #bExport{flex:1;background:none;color:var(--mut);box-shadow:none}
+.nav #bExport:has(.nbadge:not([hidden])){color:var(--acc2)}
+.nav #bExport.active:has(.nbadge:not([hidden])){color:var(--acc2)}
+.seek input::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(var(--rgb),.25)}
+.themes{display:flex;gap:12px;padding:4px 2px}
+.thb{width:34px;height:34px;min-width:0;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.18)}
+.thb.on{outline:2px solid var(--tx);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -472,6 +501,7 @@ html.fs body{padding-bottom:0!important}
       <div class="prow-h"><b data-i="projects"></b><button class="chip on" id="bNewProj" data-i="newProject"></button></div>
       <div class="plist" id="plist"></div>
     </div>
+    <div class="f"><label data-i="theme"></label><div class="themes" id="themes"></div></div>
     <div class="f"><label for="sLang" data-i="lang"></label><select id="sLang"><option value="en">English</option><option value="sk">Slovenčina</option></select></div>
     <div class="f"><label for="sDelay" data-i="delay"></label><input type="number" id="sDelay" min="0" max="20" inputmode="numeric"></div>
     <div class="f"><label for="sBefore" data-i="before"></label><input type="number" id="sBefore" min="0" max="300" inputmode="numeric"></div>
@@ -578,7 +608,7 @@ sk:{noVideo:'Otvor video zo zariadenia (mp4). Nič sa nenahráva.',open:'Otvori�
  build:'build {0}',reopenFail:'Naposledy otvorené video už nie je dostupné.',clip:'klip',
  q:['Gól','Šanca','Zákrok','Faul'],preview:'Prehrať klip',del:'Zmazať',jump:'Skoč na značku',sel:'Vybrať',
  betaNote:'Beta verzia: aplikácia sa stále testuje a vyvíja. Ďakujeme za spätnú väzbu.',
- helpMark:'Značka pri {0}',shareApp:'Zdieľať appku',shareText:'highlights28: označ góly a šance v zápase a exportuj krátke klipy. Nič sa nenahráva.',linkCopied:'Odkaz skopírovaný',timing:'Čas klipu',navVideo:'Video'},
+ helpMark:'Značka pri {0}',shareApp:'Zdieľať appku',theme:'Farebný motív',thGreen:'Zelená',thBlue:'Modrá',thDark:'Tmavá',thWine:'Vínová',shareText:'highlights28: označ góly a šance v zápase a exportuj krátke klipy. Nič sa nenahráva.',linkCopied:'Odkaz skopírovaný',timing:'Čas klipu',navVideo:'Video'},
 en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Open video',mark:'MARK',marks:'Marks',all:'All',none:'None',
  settings:'Settings',before:'Seconds before mark',after:'Seconds after mark',stepSmall:'Small skip (s)',stepBig:'Big skip (s)',
  prefix:'Default clip name',merge:'Merge overlapping clips',volKeys:'Volume: up = mark, down = −big skip',autoUpd:'Auto-update (Wi-Fi)',lang:'Language',updChecking:'Checking…',updCurrent:'You are up to date (build {0})',setStart:'Start here',setEnd:'End here',editClip:'Edit',zoom:'Zoom',trimStart:'Start',trimEnd:'End',modeFast:'Fast (lossless)',modePrecise:'Precise (re-encode)',newName:'New name',cancel:'Cancel',saveEdit:'Save as new',editBusy:'Processing…',editDone:'Edited clip saved',editErr:'Edit failed ({0})',renameFail:'Rename failed',volume:'Volume {0}%',allFolders:'Folders',gallery:'Gallery',noClips:'No exported clips yet.',noProj:'No project',shareAll:'Share all',delClip:'Delete',delSure:'Really delete?',showClips:'Show clips',backup:'Save backup',restore:'Restore backup',backupSaved:'Backup saved',backupFail:'Backup failed',backupBad:'Invalid backup file',restored:'Backup restored',delay:'Reaction delay (s)',prevM:'Previous mark',nextM:'Next mark',tips:'Show tips',onbNext:'Next',onbSkip:'Skip',onbDone:'Done',clipsN:'{0} clips',clipsN1:'{0} clip',clipsN2:'{0} clips',onb:[['Open a video','Tap the folder icon and pick a match from your phone. Nothing is uploaded. Every video is a project and saves itself.'],['Add marks','While watching tap MARK. Pick a name (Goal, Chance…) right away or undo the mark. Set a reaction delay in settings.'],['Landscape','Rotate the phone: tap left/right = ±5 s, centre = play/pause, thin bar at the bottom. Tap a mark on the slider to jump to it.'],['Audio suggestions','The Suggest button finds whistles and loud moments. Confirm with ✓ or dismiss.'],['Export and gallery','Export opens a window with clip names. Finished clips are in the gallery, in a folder per project, ready to share.']],manageMarks:'Manage marks ({0})',clearMarks:'Delete all',clearSugg:'Clear suggestions',noMarks:'No marks yet.',marksCleared:'Marks deleted',suggest:'Suggest',suggN:'Suggestions ({0})',acceptAll:'Accept all',dismissAll:'Dismiss',kindWhistle:'whistle',kindNoise:'noise',analyzing:'Analyzing {0}%',noSugg:'Nothing stood out.',suggFound:'Suggestions found: {0}',analyzeErr:'Analysis failed ({0})',quickNames:'Quick mark names',resetQ:'Defaults',addQ:'+ Add',token:'GitHub token',tokenHint:'Only needed if the repository is private (token with Contents: read). Stored on this phone only.',resumed:'Resuming at {0}',share:'Share',recent:'Recent projects',
@@ -594,7 +624,7 @@ en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Op
  build:'build {0}',reopenFail:'The last opened video is no longer available.',clip:'clip',
  q:['Goal','Chance','Save','Foul'],preview:'Play clip',del:'Delete',jump:'Jump to mark',sel:'Select',
  betaNote:'Beta version: the app is still being tested and developed. Feedback is welcome.',
- helpMark:'Mark at {0}',shareApp:'Share app',shareText:'highlights28: mark goals and chances in a match and export short clips. Nothing is uploaded.',linkCopied:'Link copied',timing:'Clip timing',navVideo:'Video'}
+ helpMark:'Mark at {0}',shareApp:'Share app',theme:'Colour theme',thGreen:'Green',thBlue:'Blue',thDark:'Dark',thWine:'Wine',shareText:'highlights28: mark goals and chances in a match and export short clips. Nothing is uploaded.',linkCopied:'Link copied',timing:'Clip timing',navVideo:'Video'}
 };
 const DEF={quick:null,delay:0,before:15,after:15,small:5,big:10,merge:false,prefix:'match',mode:'separate'};
 
@@ -1193,6 +1223,12 @@ async function shareApp(){
 }
 $('#btnShare').onclick=shareApp;$('#bShareS').onclick=shareApp;
 function closeAll(){if(gal.classList.contains('open'))$('#gClose').click();if(xs.classList.contains('open'))closeX();if(sheet.classList.contains('open'))closeSheet()}
+const THEMES={green:{n:'thGreen',c:['#4f9d7c','#4a7f94'],bg:'#1c1b1a'},blue:{n:'thBlue',c:['#4b86d0','#3fa2c4'],bg:'#151a21'},dark:{n:'thDark',c:['#ece7dc','#c9c3b8'],bg:'#1a1a19'},wine:{n:'thWine',c:['#d17f90','#b0607f'],bg:'#1f1719'}};
+function applyTheme(k,save){if(!THEMES[k])k='green';document.documentElement.setAttribute('data-theme',k);const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=THEMES[k].bg;if(save)ls.set('h28:theme',k)}
+function renderThemes(){const box=$('#themes');if(!box)return;box.innerHTML='';const cur=ls.get('h28:theme','green');
+  Object.entries(THEMES).forEach(([k,o])=>{const b=document.createElement('button');b.className='thb'+(k===cur?' on':'');b.style.background='linear-gradient(135deg,'+o.c[0]+','+o.c[1]+')';b.setAttribute('aria-label',t(o.n));b.title=t(o.n);b.onclick=()=>{applyTheme(k,true);renderThemes()};box.appendChild(b)})}
+applyTheme(ls.get('h28:theme','green'),false);
+$('#btnSet').addEventListener('click',renderThemes);
 $('#navHome').onclick=closeAll;
 $('#navGal').onclick=()=>{if(gal.classList.contains('open'))return closeAll();closeAll();$('#btnGal').click()};
 $('#navSet').onclick=()=>{if(sheet.classList.contains('open'))return closeAll();closeAll();$('#btnSet').click()};
