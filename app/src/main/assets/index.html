@@ -445,6 +445,22 @@ html.fs body::before{display:none}
 html.fs .ctrl,html.fs .quick{background:rgba(20,20,19,.66)}
 .nav{-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 4px 16px rgba(0,0,0,.35)}
 .nav #bExport{box-shadow:none}
+/* ---- v8: blur restored ---- */
+.ibtn,.chip,.ghost,.tbtn{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:var(--glass-sh);background:var(--glass),color-mix(in srgb,var(--bg3) 55%,transparent)}
+.chip.on,.btn-main,.markbtn{box-shadow:0 12px 26px -14px var(--acc),inset 0 1px 0 rgba(255,255,255,.28)}
+.mark,.xrow,.prj,.folder,.exp,.sugg,.updin{box-shadow:0 8px 24px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.08)}
+.mark.new{box-shadow:0 0 0 1px var(--acc),0 8px 24px rgba(0,0,0,.25)}
+.ctrl,.quick{-webkit-backdrop-filter:blur(16px) saturate(160%)!important;backdrop-filter:blur(16px) saturate(160%)!important}
+@media not all and (orientation:landscape) and (max-height:520px){
+  html:not(.fs) .ctrl{-webkit-backdrop-filter:blur(24px) saturate(180%)!important;backdrop-filter:blur(24px) saturate(180%)!important;box-shadow:0 8px 32px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.10)}
+}
+.flash,.vol{-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important}
+.flash{background:rgba(20,20,19,.78)}
+.vol{background:rgba(20,20,19,.7)}
+.toast{-webkit-backdrop-filter:blur(20px) saturate(180%)!important;backdrop-filter:blur(20px) saturate(180%)!important;background:color-mix(in srgb,var(--bg3) 78%,transparent);box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.10)}
+.panel{-webkit-backdrop-filter:blur(28px) saturate(180%)!important;backdrop-filter:blur(28px) saturate(180%)!important;background:color-mix(in srgb,var(--bg2) 88%,transparent)}
+.panel.full{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--bg)}
+.nav{-webkit-backdrop-filter:blur(32px) saturate(200%);backdrop-filter:blur(32px) saturate(200%);box-shadow:0 8px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.2)}
 </style>
 </head>
 <body>
