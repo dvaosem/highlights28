@@ -646,6 +646,13 @@ html.fs .vgrip{display:none!important}
 .sheet .panel.full .xbody{padding-bottom:12px}
 }
 .nav{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 50%,rgba(255,255,255,.06)),rgba(22,22,20,.46);-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%)}
+/* ---- v23: full-screen sheets on phones (no panel-in-panel) ---- */
+@media (max-width:699px) and (orientation:portrait){
+.sheet{background:var(--bg)}
+.sheet .panel,.sheet .panel.full,#msheet .panel.full{height:100%;max-height:100%;border:0;border-radius:0;box-shadow:none;background:var(--bg);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#sheet .panel{padding-top:calc(18px + env(safe-area-inset-top))}
+#sGrip{display:none}
+}
 </style>
 </head>
 <body>
