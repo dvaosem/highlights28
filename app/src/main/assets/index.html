@@ -586,6 +586,16 @@ html.fs .reel-bar{bottom:80px}
 .mncnt{min-width:58px;text-align:center;font:700 14px var(--disp);color:var(--acc2)}
 @media (max-width:699px) and (orientation:portrait){.mnav{display:flex}#bPrevM,#bNextM{display:none}}
 html.fs .mnav{display:none!important}
+/* ---- v17: resizable video ---- */
+.vgrip{display:none;position:absolute;left:0;right:0;bottom:0;height:30px;z-index:7;align-items:flex-end;justify-content:center;padding-bottom:7px;touch-action:none;cursor:ns-resize;background:linear-gradient(180deg,transparent,rgba(0,0,0,.45))}
+.vgrip i{display:block;width:46px;height:5px;border-radius:3px;background:rgba(255,255,255,.8);box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.vwrap.vdrag .vgrip i{background:var(--acc2);width:60px}
+@media (max-width:699px) and (orientation:portrait){
+  .vwrap.canresize .vgrip{display:flex}
+  .vwrap:has(#emptyV:not([style*="none"])) .vgrip{display:none!important}
+  .vwrap.vcustom{aspect-ratio:auto!important;max-height:none!important;height:var(--vwh)}
+}
+html.fs .vgrip{display:none!important}
 </style>
 </head>
 <body>
@@ -609,6 +619,7 @@ html.fs .mnav{display:none!important}
         <div class="hint" data-i="betaNote" style="margin:6px 0 10px"></div>
         <button class="btn-main" id="btnOpen2"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-i="open"></span></button>
       </div>
+      <div class="vgrip" id="vgrip" role="separator" aria-label="Resize video"><i></i></div>
       <div class="flash" id="flash"></div>
       <div class="vol" id="volHud"></div>
       <div class="reel" id="reel" hidden>
@@ -1427,6 +1438,27 @@ function updMn(){const c=$('#mnCnt');if(!c)return;const n=S.marks.length,cur=v.c
   $('#mnPrev').disabled=!S.marks.some(x=>markStart(x)<cur-1);$('#mnNext').disabled=!S.marks.some(x=>markStart(x)>cur+.5)}
 ['timeupdate','seeked','loadedmetadata'].forEach(e=>v.addEventListener(e,updMn));
 $('#mnPrev').onclick=()=>$('#bPrevM').click();$('#mnNext').onclick=()=>$('#bNextM').click();
+/* ---- resizable video (portrait phones) ---- */
+(()=>{const w=$('#vwrap'),g=$('#vgrip');if(!w||!g)return;
+ const phoneP=()=>matchMedia('(max-width:699px) and (orientation:portrait)').matches;
+ const kind=()=>(v.videoHeight>v.videoWidth)?'V':'H';
+ function limits(){const top=w.getBoundingClientRect().top,nav=$('#nav').getBoundingClientRect().top,ctrl=$('.ctrl').offsetHeight;
+  const max=Math.max(180,Math.floor(nav-8-top-ctrl-24-56));return {min:150,max}}
+ function setH(h){const L=limits();h=Math.max(L.min,Math.min(L.max,h));w.classList.add('vcustom');w.style.setProperty('--vwh',Math.round(h)+'px');return h}
+ function reset(){w.classList.remove('vcustom');w.style.removeProperty('--vwh')}
+ function apply(){if(!S.video||!phoneP())return;w.classList.add('canresize');
+  const saved=ls.get('h28:vh'+kind(),null);
+  if(saved)setH(saved);else if(kind()==='V')setH(limits().max);else reset()}
+ v.addEventListener('loadedmetadata',()=>setTimeout(apply,30));
+ window.addEventListener('resize',()=>{if(!S.video)return;if(w.classList.contains('vcustom'))setH(w.getBoundingClientRect().height);else apply()});
+ let d=null;
+ g.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();d={y:e.clientY,h:w.getBoundingClientRect().height};g.setPointerCapture(e.pointerId);w.classList.add('vdrag')});
+ g.addEventListener('pointermove',e=>{if(!d)return;setH(d.h+(e.clientY-d.y))});
+ const end=()=>{if(!d)return;d=null;w.classList.remove('vdrag');const h=w.getBoundingClientRect().height;ls.set('h28:vh'+kind(),Math.round(h))};
+ g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+ g.addEventListener('click',e=>e.stopPropagation());
+ g.addEventListener('dblclick',e=>{e.stopPropagation();ls.set('h28:vh'+kind(),null);if(kind()==='V')setH(limits().max);else reset()});
+})();
 function isDesk(){return matchMedia('(min-width:1000px) and (min-height:521px)').matches}
 function pvRange(){const m=S.marks.find(x=>x.id===PV.id);return m?clipRange(m):null}
 function pvEnsure(){if(pvBox)return;
