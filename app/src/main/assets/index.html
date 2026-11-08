@@ -596,6 +596,16 @@ html.fs .mnav{display:none!important}
   .vwrap.vcustom{aspect-ratio:auto!important;max-height:none!important;height:var(--vwh)}
 }
 html.fs .vgrip{display:none!important}
+/* ---- v18: grip below video, floating quick names ---- */
+.vgrip{position:static;height:24px;padding:0;margin-top:2px;align-items:center;background:none}
+.vgrip i{background:rgba(255,255,255,.5);box-shadow:none}
+.vwrap.vdrag + .vgrip i{background:var(--acc2);width:64px}
+@media (max-width:699px) and (orientation:portrait){
+  .vwrap.canresize + .vgrip{display:flex}
+  .vwrap:has(#emptyV:not([style*="none"])) + .vgrip{display:none!important}
+  .ctrl{position:relative}
+  .quick{position:absolute;left:8px;right:8px;bottom:calc(100% + 32px);margin:0;z-index:8;padding:6px;border-radius:14px;background:rgba(20,20,19,.8);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+}
 </style>
 </head>
 <body>
@@ -619,7 +629,6 @@ html.fs .vgrip{display:none!important}
         <div class="hint" data-i="betaNote" style="margin:6px 0 10px"></div>
         <button class="btn-main" id="btnOpen2"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-i="open"></span></button>
       </div>
-      <div class="vgrip" id="vgrip" role="separator" aria-label="Resize video"><i></i></div>
       <div class="flash" id="flash"></div>
       <div class="vol" id="volHud"></div>
       <div class="reel" id="reel" hidden>
@@ -633,6 +642,7 @@ html.fs .vgrip{display:none!important}
         </div>
       </div>
     </div>
+    <div class="vgrip" id="vgrip" role="separator" aria-label="Resize video"><i></i></div>
   </section>
 
   <div class="right">
@@ -1443,7 +1453,7 @@ $('#mnPrev').onclick=()=>$('#bPrevM').click();$('#mnNext').onclick=()=>$('#bNext
  const phoneP=()=>matchMedia('(max-width:699px) and (orientation:portrait)').matches;
  const kind=()=>(v.videoHeight>v.videoWidth)?'V':'H';
  function limits(){const top=w.getBoundingClientRect().top,nav=$('#nav').getBoundingClientRect().top,ctrl=$('.ctrl').offsetHeight;
-  const max=Math.max(180,Math.floor(nav-8-top-ctrl-24-56));return {min:150,max}}
+  const gh=g.offsetHeight||22,max=Math.max(180,Math.floor(nav-8-top-gh-ctrl-24-4));return {min:150,max}}
  function setH(h){const L=limits();h=Math.max(L.min,Math.min(L.max,h));w.classList.add('vcustom');w.style.setProperty('--vwh',Math.round(h)+'px');return h}
  function reset(){w.classList.remove('vcustom');w.style.removeProperty('--vwh')}
  function apply(){if(!S.video||!phoneP())return;w.classList.add('canresize');
