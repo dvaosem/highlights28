@@ -539,10 +539,23 @@ html.fs .reel-bar{bottom:80px}
 .mst small{display:block;color:var(--mut);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .msum>svg{color:var(--mut)}
 #mbody{padding-bottom:24px}
-#mbody .hdr-row h2{display:none}
-#mbody .hdr-row{justify-content:flex-end;margin-top:4px}
+#mbody .hdr-row h2{display:block}
+#mbody .hdr-row{justify-content:space-between;margin-top:6px}
 #msheet .xhead h3{font:800 20px var(--disp)}
 @media (min-width:1000px) and (min-height:521px){#navMarks,#msum{display:none!important}}
+/* ---- v13: video stays visible in marks tab ---- */
+#msheet.open{background:none}
+#msheet .panel.full{border-radius:22px 22px 0 0;border:1px solid var(--glass-b);border-bottom:0;box-shadow:0 -10px 30px rgba(0,0,0,.35)}
+.mtr{display:flex;align-items:center;gap:8px;padding:12px 14px 4px;flex:none}
+.mtr .time{flex:1;min-width:0}
+.mtr .ibtn{height:42px;min-width:46px;padding:0 8px;font-weight:700;font-size:13px}
+.mtr .btn-main{min-height:42px;padding:0 16px;font:800 13px var(--disp);letter-spacing:.04em;border-radius:14px}
+.mtr .btn-main svg{width:16px;height:16px}
+/* ---- v13b: fit mini controls ---- */
+.mtr{gap:6px;padding:12px 12px 4px}
+.mtr .time{flex:1 1 auto;min-width:0;font-size:11px;white-space:nowrap}
+.mtr .ibtn{height:42px;min-width:40px;width:40px;padding:0;font-size:12px}
+.mtr .btn-main{min-height:42px;padding:0 12px;font-size:12px;gap:6px}
 </style>
 </head>
 <body>
@@ -706,7 +719,7 @@ html.fs .reel-bar{bottom:80px}
     </div>
   </div>
 </div>
-<div class="sheet" id="msheet"><div class="panel full" role="dialog" aria-modal="true"><div class="xhead"><h3><span data-i="marks"></span> <span id="mcnt2"></span></h3></div><div class="xbody" id="mbody"></div></div></div>
+<div class="sheet" id="msheet"><div class="panel full" role="dialog" aria-modal="true"><div class="mtr"><span class="time" id="mtime">0:00 / 0:00</span><button class="ibtn" id="mM5" aria-label="Back"></button><button class="ibtn" id="mPlay" aria-label="Play"></button><button class="ibtn" id="mP5" aria-label="Forward"></button><button class="btn-main" id="mMark"><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2 4 2 4H5"/></svg><span data-i="mark"></span></button></div><div class="xbody" id="mbody"></div></div></div>
 <div class="onb" id="onb" hidden>
   <div class="card">
     <h3 id="onbH"></h3>
@@ -1441,7 +1454,12 @@ $('#btnSet').addEventListener('click',renderThemes);
  });
 })();
 $('#navHome').onclick=closeAll;
-$('#navMarks').onclick=()=>{if($('#msheet').classList.contains('open'))return closeAll();closeAll();$('#msheet').classList.add('open')};
+function sizeM(){const st=$('.stage');if(!st)return;$('#msheet').style.top=Math.round(st.getBoundingClientRect().bottom+10)+'px'}
+function updM(){$('#mtime').textContent=$('#time').textContent;$('#mPlay').innerHTML=v.paused?ICON.play:ICON.pause}
+$('#navMarks').onclick=()=>{if($('#msheet').classList.contains('open'))return closeAll();closeAll();$('#mM5').textContent='\u2212'+S.set.small;$('#mP5').textContent='+'+S.set.small;updM();sizeM();$('#msheet').classList.add('open')};
+$('#mM5').onclick=()=>seekBy(-S.set.small);$('#mP5').onclick=()=>seekBy(S.set.small);$('#mPlay').onclick=togglePlay;$('#mMark').onclick=addMark;
+['timeupdate','play','pause','loadedmetadata'].forEach(e=>v.addEventListener(e,updM));
+window.addEventListener('resize',()=>{if($('#msheet').classList.contains('open'))sizeM()});
 $('#msum').onclick=()=>$('#navMarks').click();
 (()=>{const mq=matchMedia('(min-width:1000px) and (min-height:521px)');
  function place(){const b=$('#mbody'),side=$('.side'),by=side.querySelector('.by');
