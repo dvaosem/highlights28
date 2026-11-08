@@ -606,6 +606,24 @@ html.fs .vgrip{display:none!important}
   .ctrl{position:relative}
   .quick{position:absolute;left:8px;right:8px;bottom:calc(100% + 32px);margin:0;z-index:8;padding:6px;border-radius:14px;background:rgba(20,20,19,.8);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 }
+/* ---- v19: info & help ---- */
+.about{font-size:13px;line-height:1.5}
+.abt-head b{font:800 18px var(--disp)}
+.about p{margin:6px 0 8px;color:var(--tx)}
+.about .by{margin:0 0 6px;text-align:left;color:var(--mut)}
+.abt-h{font:700 12px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--acc2);margin:16px 0 10px}
+.abt-steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.abt-steps li{counter-increment:s;position:relative;padding:0 0 12px 38px}
+.abt-steps li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:9px;background:rgba(var(--rgb),.18);color:var(--acc2);font:700 13px var(--disp);display:flex;align-items:center;justify-content:center}
+.abt-steps b{display:block;font:700 14px var(--disp);margin-bottom:2px}
+.abt-steps span{color:var(--mut)}
+.faq details{border-top:1px solid var(--line);padding:11px 0}
+.faq summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';color:var(--acc2);font-size:18px;line-height:1}
+.faq details[open] summary::after{content:'−'}
+.faq p{margin:8px 0 0;color:var(--mut)}
+.abt-link{display:inline-block;margin-top:14px;font-weight:700}
 </style>
 </head>
 <body>
@@ -682,7 +700,7 @@ html.fs .vgrip{display:none!important}
     <div id="tags" class="tags" hidden></div>
     <div id="sugg" class="sugg" hidden></div>
     <div id="list"></div>
-    <div class="by">by <a href="https://dvaosem.com">dvaosem</a> · <span id="build"></span></div>
+    
   </section>
   </div>
 </main>
@@ -733,6 +751,16 @@ html.fs .vgrip{display:none!important}
     <div class="hint" id="hCrash" hidden></div>
     <div class="f" id="fAuto"><label for="sAuto" data-i="autoUpd"></label><input type="checkbox" id="sAuto"></div>
     <div class="hint" data-i="hintBefore"></div>
+    <div id="aboutBox" class="about">
+      <div class="abt-head"><b>highlights28</b></div>
+      <p data-i="aboutTxt"></p>
+      <div class="by">by <a href="https://dvaosem.com">dvaosem</a> · <span id="build"></span></div>
+      <div class="abt-h" data-i="manualH"></div>
+      <ol class="abt-steps" id="manualList"></ol>
+      <div class="abt-h" data-i="faqH"></div>
+      <div class="faq" id="faqList"></div>
+      <a class="abt-link" href="https://dvaosem.com/contact.html" data-i="contactL"></a>
+    </div>
     <div class="stack">
       <button class="ghost" id="bShareS" data-i="shareApp"></button><button class="ghost" id="bBackup" data-i="backup"></button>
       <button class="ghost" id="bRestore" data-i="restore"></button>
@@ -823,7 +851,7 @@ sk:{noVideo:'Otvor video zo zariadenia (mp4). Nič sa nenahráva.',open:'Otvori�
  build:'build {0}',reopenFail:'Naposledy otvorené video už nie je dostupné.',clip:'klip',
  q:['Gól','Šanca','Zákrok','Faul'],preview:'Prehrať klip',del:'Zmazať',jump:'Skoč na značku',sel:'Vybrať',
  betaNote:'Beta verzia: aplikácia sa stále testuje a vyvíja. Ďakujeme za spätnú väzbu.',
- helpMark:'Značka pri {0}',shareApp:'Zdieľať appku',theme:'Farebný motív',thGreen:'Zelená',thBlue:'Modrá',thDark:'Tmavá',thWine:'Vínová',gLook:'Vzhľad a jazyk',gMarks:'Značky a klipy',gPlay:'Prehrávanie',gProj:'Projekty',gUpd:'Aktualizácie',gData:'Zálohy, tipy a zdieľanie',reelBtn:'Prehrať zostrih',reelDone:'Zostrih dohraný',reelReplay:'Znova',inVideo:'Vo videu',mnPrev:'Predošlá',mnNext:'Ďalšia',shareText:'highlights28: označ góly a šance v zápase a exportuj krátke klipy. Nič sa nenahráva.',linkCopied:'Odkaz skopírovaný',timing:'Čas klipu',navVideo:'Video'},
+ helpMark:'Značka pri {0}',shareApp:'Zdieľať appku',gInfo:'Info a pomoc',aboutTxt:'highlights28 je pomocník na zostrih zápasu. Pri pozeraní videa dávaš značky a appka z nich vystrihne krátke klipy. Všetko beží v tvojom zariadení, nič sa nenahráva.',manualH:'Návod',faqH:'Časté otázky',contactL:'Kontakt a podpora',manualSteps:[['Otvor video','Ťukni na ikonu priečinka alebo na Otvoriť video a vyber zápas (mp4) z telefónu. Každé video je projekt, ukladá sa samo a pamätá si, kde si skončil.'],['Dávaj značky','Počas pozerania ťukni ZNAČKA vždy, keď sa niečo stane. Nad ovládaním sa na pár sekúnd objavia rýchle názvy (Gól, Šanca…). Omyl vrátiš tlačidlom Späť.'],['Ovládaj video','Tlačidlá −10, −5, +5, +10 posúvajú video, Predošlá a Ďalšia skáču medzi značkami. Úchyt pod videom ho zväčší. Na šírku: ťuk vľavo alebo vpravo = ±5 s, v strede play, ťahom hore alebo dole hlasitosť.'],['Uprav značky','V karte Značky ťukni na čas alebo ▶. Rozbalí sa video len s klipom značky. Tlačidlami Začiatok tu a Koniec tu nastavíš hranice, pridáš názov a zaškrtneš, čo sa má exportovať.'],['Pozri zostrih','Prehrať zostrih v karte Značky prehrá všetky zaškrtnuté klipy za sebou. Nič sa pritom neukladá.'],['Exportuj a zdieľaj','Karta Exportovať vystrihne klipy ako samostatné videá alebo jedno spojené. Hotové klipy nájdeš v Galérii, kde ich vieš prehrať, upraviť a zdieľať.']],faqItems:[['Nahráva sa moje video na internet?','Nie. Video aj značky ostávajú len v tomto zariadení. Internet appka používa len na aktualizácie.'],['Aké videá fungujú?','Najlepšie mp4 (H.264). Iné formáty sa na niektorých zariadeniach nemusia prehrať. Appka vtedy ukáže hlášku, že video sa nedá prehrať.'],['Kde nájdem hotové klipy?','V karte Galéria, v priečinku podľa projektu. Na Androide sú aj v telefóne v Movies/Highlights28.'],['Ako zmením dĺžku klipu?','Pre nové značky v Nastaveniach → Značky a klipy (sekundy pred a po). Pri jednej značke v karte Značky po jej rozbalení.'],['Čo je oneskorenie reakcie?','Posunie každú novú značku o zadaný počet sekúnd dozadu, ak zvyčajne reaguješ neskoro.'],['Čo robí zlúčenie prekrývajúcich sa klipov?','Ak sa dve značky blízko seba prekrývajú, vystrihne sa z nich jeden dlhší klip namiesto dvoch.'],['Čo robí tlačidlo Navrhnúť?','V Android appke nájde v zvuku hvizdy a hlasné momenty a navrhne z nich značky. Potvrdíš alebo zahodíš ich.'],['Ako prenesiem značky na iný telefón?','V Nastaveniach → Zálohy, tipy a zdieľanie ulož zálohu a na druhom zariadení ju načítaj.'],['Ako aktualizujem appku?','Android: Nastavenia → Aktualizácie → Skontrolovať aktualizáciu. Webová verzia sa aktualizuje po obnovení stránky.'],['Funguje to na iPhone?','Áno, ako webová appka na dvaosem.com/hl28/. V Safari zvoľ Zdieľať → Pridať na plochu.']],theme:'Farebný motív',thGreen:'Zelená',thBlue:'Modrá',thDark:'Tmavá',thWine:'Vínová',gLook:'Vzhľad a jazyk',gMarks:'Značky a klipy',gPlay:'Prehrávanie',gProj:'Projekty',gUpd:'Aktualizácie',gData:'Zálohy, tipy a zdieľanie',reelBtn:'Prehrať zostrih',reelDone:'Zostrih dohraný',reelReplay:'Znova',inVideo:'Vo videu',mnPrev:'Predošlá',mnNext:'Ďalšia',shareText:'highlights28: označ góly a šance v zápase a exportuj krátke klipy. Nič sa nenahráva.',linkCopied:'Odkaz skopírovaný',timing:'Čas klipu',navVideo:'Video'},
 en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Open video',mark:'MARK',marks:'Marks',all:'All',none:'None',
  settings:'Settings',before:'Seconds before mark',after:'Seconds after mark',stepSmall:'Small skip (s)',stepBig:'Big skip (s)',
  prefix:'Default clip name',merge:'Merge overlapping clips',volKeys:'Volume: up = mark, down = −big skip',autoUpd:'Auto-update (Wi-Fi)',lang:'Language',updChecking:'Checking…',updCurrent:'You are up to date (build {0})',setStart:'Start here',setEnd:'End here',editClip:'Edit',zoom:'Zoom',trimStart:'Start',trimEnd:'End',modeFast:'Fast (lossless)',modePrecise:'Precise (re-encode)',newName:'New name',cancel:'Cancel',saveEdit:'Save as new',editBusy:'Processing…',editDone:'Edited clip saved',editErr:'Edit failed ({0})',renameFail:'Rename failed',volume:'Volume {0}%',allFolders:'Folders',gallery:'Gallery',noClips:'No exported clips yet.',noProj:'No project',shareAll:'Share all',delClip:'Delete',delSure:'Really delete?',showClips:'Show clips',backup:'Save backup',restore:'Restore backup',backupSaved:'Backup saved',backupFail:'Backup failed',backupBad:'Invalid backup file',restored:'Backup restored',delay:'Reaction delay (s)',prevM:'Previous mark',nextM:'Next mark',tips:'Show tips',onbNext:'Next',onbSkip:'Skip',onbDone:'Done',clipsN:'{0} clips',clipsN1:'{0} clip',clipsN2:'{0} clips',onb:[['Open a video','Tap the folder icon and pick a match from your phone. Nothing is uploaded. Every video is a project and saves itself.'],['Add marks','While watching tap MARK. Pick a name (Goal, Chance…) right away or undo the mark. Set a reaction delay in settings.'],['Landscape','Rotate the phone: tap left/right = ±5 s, centre = play/pause, thin bar at the bottom. Tap a mark on the slider to jump to it.'],['Audio suggestions','The Suggest button finds whistles and loud moments. Confirm with ✓ or dismiss.'],['Export and gallery','Export opens a window with clip names. Finished clips are in the gallery, in a folder per project, ready to share.']],manageMarks:'Manage marks ({0})',clearMarks:'Delete all',clearSugg:'Clear suggestions',noMarks:'No marks yet.',marksCleared:'Marks deleted',suggest:'Suggest',suggN:'Suggestions ({0})',acceptAll:'Accept all',dismissAll:'Dismiss',kindWhistle:'whistle',kindNoise:'noise',analyzing:'Analyzing {0}%',noSugg:'Nothing stood out.',suggFound:'Suggestions found: {0}',analyzeErr:'Analysis failed ({0})',quickNames:'Quick mark names',resetQ:'Defaults',addQ:'+ Add',token:'GitHub token',tokenHint:'Only needed if the repository is private (token with Contents: read). Stored on this phone only.',resumed:'Resuming at {0}',share:'Share',recent:'Recent projects',
@@ -839,7 +867,7 @@ en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Op
  build:'build {0}',reopenFail:'The last opened video is no longer available.',clip:'clip',
  q:['Goal','Chance','Save','Foul'],preview:'Play clip',del:'Delete',jump:'Jump to mark',sel:'Select',
  betaNote:'Beta version: the app is still being tested and developed. Feedback is welcome.',
- helpMark:'Mark at {0}',shareApp:'Share app',theme:'Colour theme',thGreen:'Green',thBlue:'Blue',thDark:'Dark',thWine:'Wine',gLook:'Appearance & language',gMarks:'Marks & clips',gPlay:'Playback',gProj:'Projects',gUpd:'Updates',gData:'Backup, tips & sharing',reelBtn:'Play highlights',reelDone:'Highlights finished',reelReplay:'Replay',inVideo:'In video',mnPrev:'Previous',mnNext:'Next',shareText:'highlights28: mark goals and chances in a match and export short clips. Nothing is uploaded.',linkCopied:'Link copied',timing:'Clip timing',navVideo:'Video'}
+ helpMark:'Mark at {0}',shareApp:'Share app',gInfo:'Info & help',aboutTxt:'highlights28 helps you cut match highlights. You add marks while watching a video and the app cuts short clips from them. Everything runs on your device and nothing is uploaded.',manualH:'Guide',faqH:'FAQ',contactL:'Contact & support',manualSteps:[['Open a video','Tap the folder icon or Open video and pick a match (mp4) from your phone. Every video is a project, saves itself and remembers where you stopped.'],['Add marks','While watching tap MARK whenever something happens. Quick names (Goal, Chance…) appear above the controls for a few seconds. Undo a mistake with Undo.'],['Control the video','The −10, −5, +5, +10 buttons skip, Previous and Next jump between marks. The handle under the video makes it bigger. In landscape: tap left or right = ±5 s, centre = play, drag up or down for volume.'],['Edit marks','In the Marks tab tap the time or ▶. A player with just that clip opens. Use Start here and End here to set the limits, add a name and tick what should be exported.'],['Watch the highlights','Play highlights in the Marks tab plays all ticked clips back to back. Nothing is saved.'],['Export and share','The Export tab cuts clips as separate videos or one joined video. Finished clips are in the Gallery, where you can play, edit and share them.']],faqItems:[['Is my video uploaded to the internet?','No. The video and marks stay on this device only. The app uses the internet only for updates.'],['Which videos work?','Best is mp4 (H.264). Other formats may not play on some devices. The app then shows a message that the video cannot be played.'],['Where are my finished clips?','In the Gallery tab, in a folder per project. On Android they are also in Movies/Highlights28.'],['How do I change the clip length?','For new marks in Settings → Marks & clips (seconds before and after). For one mark in the Marks tab after opening it.'],['What is reaction delay?','It moves every new mark back by the given number of seconds, if you usually react late.'],['What does merging overlapping clips do?','If two marks close together overlap, one longer clip is cut instead of two.'],['What does the Suggest button do?','In the Android app it finds whistles and loud moments in the audio and suggests marks. You accept or dismiss them.'],['How do I move marks to another phone?','In Settings → Backup, tips & sharing save a backup and load it on the other device.'],['How do I update the app?','Android: Settings → Updates → Check for update. The web version updates when you reload the page.'],['Does it work on iPhone?','Yes, as a web app at dvaosem.com/hl28/. In Safari choose Share → Add to Home Screen.']],theme:'Colour theme',thGreen:'Green',thBlue:'Blue',thDark:'Dark',thWine:'Wine',gLook:'Appearance & language',gMarks:'Marks & clips',gPlay:'Playback',gProj:'Projects',gUpd:'Updates',gData:'Backup, tips & sharing',reelBtn:'Play highlights',reelDone:'Highlights finished',reelReplay:'Replay',inVideo:'In video',mnPrev:'Previous',mnNext:'Next',shareText:'highlights28: mark goals and chances in a match and export short clips. Nothing is uploaded.',linkCopied:'Link copied',timing:'Clip timing',navVideo:'Video'}
 };
 const DEF={quick:null,delay:0,before:15,after:15,small:5,big:10,merge:false,prefix:'match',mode:'separate'};
 
@@ -892,7 +920,7 @@ function applyLang(){
   $('#sLang').value=S.lang;
   document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=t(e.dataset.i)});
   document.querySelectorAll('[data-ia]').forEach(e=>{e.setAttribute('aria-label',t(e.dataset.ia))});
-  renderMarks();renderExport();renderUpdate();updateStepLabels();
+  renderMarks();renderExport();renderUpdate();updateStepLabels();renderAbout();
 }
 
 /* ---------- video ---------- */
@@ -1442,6 +1470,9 @@ async function shareApp(){
 }
 $('#btnShare').onclick=shareApp;$('#bShareS').onclick=shareApp;
 var PV={id:null,want:false},MV=null,pvBox=null;
+function renderAbout(){const ml=$('#manualList'),fl=$('#faqList');if(!ml||!fl)return;
+  ml.innerHTML='';(t('manualSteps')||[]).forEach(s=>{const li=document.createElement('li'),b=document.createElement('b'),sp=document.createElement('span');b.textContent=s[0];sp.textContent=s[1];li.append(b,sp);ml.appendChild(li)});
+  fl.innerHTML='';(t('faqItems')||[]).forEach(q=>{const d=document.createElement('details'),sm=document.createElement('summary'),p=document.createElement('p');sm.textContent=q[0];p.textContent=q[1];d.append(sm,p);fl.appendChild(d)})}
 function updMn(){const c=$('#mnCnt');if(!c)return;const n=S.marks.length,cur=v.currentTime||0;let i=0;
   S.marks.forEach(m=>{if(markStart(m)<=cur+.5)i++});
   c.textContent=n?i+' / '+n:'\u2013';
@@ -1553,14 +1584,14 @@ $('#btnSet').addEventListener('click',renderThemes);
   ['play','gPlay','\u23E9',[rowOf('sSmall'),rowOf('sBig')]],
   ['proj','gProj','\u{1F4C1}',[psecOf('plist')]],
   ['upd','gUpd','\u2B07\uFE0F',[q('#fTok'),q('#hTok'),q('#hCrash'),q('#fAuto'),q('#bCheckUpd'),q('#updIn')]],
-  ['data','gData','\u{1F4BE}',[q('#bShareS'),q('#btnHelp'),q('#bBackup'),q('#bRestore'),q('#bTips')]]
+  ['data','gData','\u{1F4BE}',[q('#bShareS'),q('#btnHelp'),q('#bBackup'),q('#bRestore'),q('#bTips')]],['info','gInfo','',[q('#aboutBox')]]
  ];
  let st=ls.get('h28:sg',null);if(!st||typeof st!=='object')st={marks:true};
  let anchor=q('h3');
  G.forEach(([k,key,ic,items])=>{
   const g=document.createElement('div');g.className='sg'+(st[k]?' open':'');g.dataset.g=k;
   const h=document.createElement('button');h.className='sgh';h.setAttribute('aria-expanded',!!st[k]);
-  h.innerHTML='<span class="sgi"><svg class="i" viewBox="0 0 24 24">'+({"look": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4\"/>", "marks": "<path d=\"M5 21V4m0 0h11l-2 4 2 4H5\"/>", "play": "<path d=\"M5 5l9 7-9 7zM18 5v14\"/>", "proj": "<path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>", "upd": "<path d=\"M12 3v12m0 0l-4-4m4 4l4-4M4 21h16\"/>", "data": "<path d=\"M4 7h16v4H4zM6 11v9h12v-9M10 15h4\"/>"})[k]+'</svg></span><span class="sgt" data-i="'+key+'"></span><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+  h.innerHTML='<span class="sgi"><svg class="i" viewBox="0 0 24 24">'+({"look": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4\"/>", "marks": "<path d=\"M5 21V4m0 0h11l-2 4 2 4H5\"/>", "play": "<path d=\"M5 5l9 7-9 7zM18 5v14\"/>", "proj": "<path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>", "upd": "<path d=\"M12 3v12m0 0l-4-4m4 4l4-4M4 21h16\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5M12 8v.5\"/>", "data": "<path d=\"M4 7h16v4H4zM6 11v9h12v-9M10 15h4\"/>"})[k]+'</svg></span><span class="sgt" data-i="'+key+'"></span><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
   h.querySelector('.sgt').textContent=t(key);
   const b=document.createElement('div');b.className='sgb';
   items.forEach(e=>{if(e)b.appendChild(e)});
