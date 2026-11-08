@@ -639,6 +639,13 @@ html.fs .vgrip{display:none!important}
 @media (max-width:699px) and (orientation:portrait){
 .ctrl #bSmM,.ctrl #bSmP,.ctrl #bBigM,.ctrl #bBigP{min-height:46px;min-width:46px}
 }
+/* ---- v22: sheets run under the glass nav ---- */
+@media not all and (orientation:landscape) and (max-height:520px){
+.sheet{bottom:0}
+.sheet .panel,.sheet .panel.full{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
+.sheet .panel.full .xbody{padding-bottom:12px}
+}
+.nav{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 50%,rgba(255,255,255,.06)),rgba(22,22,20,.46);-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%)}
 </style>
 </head>
 <body>
