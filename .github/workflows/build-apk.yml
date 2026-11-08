@@ -49,3 +49,13 @@ jobs:
           gh release create "build-${GITHUB_RUN_NUMBER}" highlights28.apk highlights28-pwa.zip \
             --title "Highlights28 build ${GITHUB_RUN_NUMBER}" \
             --notes "Auto build ${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})"
+
+      - name: Publish APK to dvaosem.com (self-update source)
+        env:
+          H28T: ${{ secrets.H28_API_TOKEN }}
+        run: |
+          if [ -n "$H28T" ]; then
+            python3 scripts/publish_apk.py highlights28.apk "${GITHUB_RUN_NUMBER}"
+          else
+            echo "H28_API_TOKEN secret not set - skipping upload to dvaosem.com"
+          fi
