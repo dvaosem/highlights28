@@ -14,12 +14,13 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
-/** Samoaktualizácia z GitHub Releases (repo je verejné, bez tokenu). */
+/** Samoaktualizácia: bez tokenu z dvaosem.com/hl28/apk/ (latest.json + APK), s tokenom z GitHub Releases. */
 object UpdateManager {
     private const val API = "https://api.github.com/repos/dvaosem/highlights28/releases/latest"
     private const val DOWNLOAD_PREFIX = "https://github.com/dvaosem/highlights28/releases/download/"
     private const val API_ASSET_PREFIX = "https://api.github.com/repos/dvaosem/highlights28/releases/assets/"
     private const val ASSET = "highlights28.apk"
+    private const val HOST = "https://dvaosem.com/hl28/apk/"
 
     data class Info(val build: Int, val url: String?)
 
@@ -30,8 +31,24 @@ object UpdateManager {
         ctx.getSharedPreferences("h28", Context.MODE_PRIVATE).edit().putString("token", t.trim()).apply()
     }
 
+    private fun latestHost(): Info {
+        val c = URL(HOST + "latest.json").openConnection() as HttpURLConnection
+        c.connectTimeout = 10000
+        c.readTimeout = 10000
+        c.setRequestProperty("User-Agent", "highlights28")
+        c.useCaches = false
+        try {
+            if (c.responseCode != 200) throw IOException("HTTP ${c.responseCode}")
+            val j = JSONObject(c.inputStream.bufferedReader().use { it.readText() })
+            return Info(j.getInt("build"), j.optString("url", HOST + ASSET))
+        } finally {
+            c.disconnect()
+        }
+    }
+
     fun latest(ctx: Context): Info {
         val tok = token(ctx)
+        if (tok.isEmpty()) return latestHost()
         val c = URL(API).openConnection() as HttpURLConnection
         c.connectTimeout = 10000
         c.readTimeout = 10000
@@ -57,7 +74,7 @@ object UpdateManager {
     }
 
     fun download(ctx: Context, url: String, onProgress: (Int) -> Unit): File {
-        if (!url.startsWith(DOWNLOAD_PREFIX) && !url.startsWith(API_ASSET_PREFIX)) throw IOException("bad url")
+        if (!url.startsWith(DOWNLOAD_PREFIX) && !url.startsWith(API_ASSET_PREFIX) && !url.startsWith(HOST)) throw IOException("bad url")
         val tok = token(ctx)
         val dir = File(ctx.cacheDir, "updates").apply { mkdirs() }
         val out = File(dir, ASSET)
