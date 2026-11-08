@@ -556,6 +556,17 @@ html.fs .reel-bar{bottom:80px}
 .mtr .time{flex:1 1 auto;min-width:0;font-size:11px;white-space:nowrap}
 .mtr .ibtn{height:42px;min-width:40px;width:40px;padding:0;font-size:12px}
 .mtr .btn-main{min-height:42px;padding:0 12px;font-size:12px;gap:6px}
+/* ---- v14: even 12px rhythm ---- */
+@media (max-width:699px) and (orientation:portrait){
+  .stage{padding:12px 16px 0}
+  .ctrl{margin:12px 16px 12px}
+  .side{padding:0 16px 24px;overscroll-behavior:contain;scrollbar-width:none}
+  .side::-webkit-scrollbar{display:none}
+  #recent{margin:0 0 12px}
+  .msum{margin:0 0 12px}
+  .reelbtn{margin:0 0 12px}
+  .by{margin:0}
+}
 </style>
 </head>
 <body>
@@ -772,7 +783,7 @@ sk:{noVideo:'Otvor video zo zariadenia (mp4). Nič sa nenahráva.',open:'Otvori�
  build:'build {0}',reopenFail:'Naposledy otvorené video už nie je dostupné.',clip:'klip',
  q:['Gól','Šanca','Zákrok','Faul'],preview:'Prehrať klip',del:'Zmazať',jump:'Skoč na značku',sel:'Vybrať',
  betaNote:'Beta verzia: aplikácia sa stále testuje a vyvíja. Ďakujeme za spätnú väzbu.',
- helpMark:'Značka pri {0}',shareApp:'Zdieľať appku',theme:'Farebný motív',thGreen:'Zelená',thBlue:'Modrá',thDark:'Tmavá',thWine:'Vínová',gLook:'Vzhľad a jazyk',gMarks:'Značky a klipy',gPlay:'Prehrávanie',gProj:'Projekty',gUpd:'Aktualizácie',gData:'Zálohy, tipy a zdieľanie',reelBtn:'Prehrať reel',reelDone:'Reel dohraný',reelReplay:'Znova',shareText:'highlights28: označ góly a šance v zápase a exportuj krátke klipy. Nič sa nenahráva.',linkCopied:'Odkaz skopírovaný',timing:'Čas klipu',navVideo:'Video'},
+ helpMark:'Značka pri {0}',shareApp:'Zdieľať appku',theme:'Farebný motív',thGreen:'Zelená',thBlue:'Modrá',thDark:'Tmavá',thWine:'Vínová',gLook:'Vzhľad a jazyk',gMarks:'Značky a klipy',gPlay:'Prehrávanie',gProj:'Projekty',gUpd:'Aktualizácie',gData:'Zálohy, tipy a zdieľanie',reelBtn:'Prehrať zostrih',reelDone:'Zostrih dohraný',reelReplay:'Znova',shareText:'highlights28: označ góly a šance v zápase a exportuj krátke klipy. Nič sa nenahráva.',linkCopied:'Odkaz skopírovaný',timing:'Čas klipu',navVideo:'Video'},
 en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Open video',mark:'MARK',marks:'Marks',all:'All',none:'None',
  settings:'Settings',before:'Seconds before mark',after:'Seconds after mark',stepSmall:'Small skip (s)',stepBig:'Big skip (s)',
  prefix:'Default clip name',merge:'Merge overlapping clips',volKeys:'Volume: up = mark, down = −big skip',autoUpd:'Auto-update (Wi-Fi)',lang:'Language',updChecking:'Checking…',updCurrent:'You are up to date (build {0})',setStart:'Start here',setEnd:'End here',editClip:'Edit',zoom:'Zoom',trimStart:'Start',trimEnd:'End',modeFast:'Fast (lossless)',modePrecise:'Precise (re-encode)',newName:'New name',cancel:'Cancel',saveEdit:'Save as new',editBusy:'Processing…',editDone:'Edited clip saved',editErr:'Edit failed ({0})',renameFail:'Rename failed',volume:'Volume {0}%',allFolders:'Folders',gallery:'Gallery',noClips:'No exported clips yet.',noProj:'No project',shareAll:'Share all',delClip:'Delete',delSure:'Really delete?',showClips:'Show clips',backup:'Save backup',restore:'Restore backup',backupSaved:'Backup saved',backupFail:'Backup failed',backupBad:'Invalid backup file',restored:'Backup restored',delay:'Reaction delay (s)',prevM:'Previous mark',nextM:'Next mark',tips:'Show tips',onbNext:'Next',onbSkip:'Skip',onbDone:'Done',clipsN:'{0} clips',clipsN1:'{0} clip',clipsN2:'{0} clips',onb:[['Open a video','Tap the folder icon and pick a match from your phone. Nothing is uploaded. Every video is a project and saves itself.'],['Add marks','While watching tap MARK. Pick a name (Goal, Chance…) right away or undo the mark. Set a reaction delay in settings.'],['Landscape','Rotate the phone: tap left/right = ±5 s, centre = play/pause, thin bar at the bottom. Tap a mark on the slider to jump to it.'],['Audio suggestions','The Suggest button finds whistles and loud moments. Confirm with ✓ or dismiss.'],['Export and gallery','Export opens a window with clip names. Finished clips are in the gallery, in a folder per project, ready to share.']],manageMarks:'Manage marks ({0})',clearMarks:'Delete all',clearSugg:'Clear suggestions',noMarks:'No marks yet.',marksCleared:'Marks deleted',suggest:'Suggest',suggN:'Suggestions ({0})',acceptAll:'Accept all',dismissAll:'Dismiss',kindWhistle:'whistle',kindNoise:'noise',analyzing:'Analyzing {0}%',noSugg:'Nothing stood out.',suggFound:'Suggestions found: {0}',analyzeErr:'Analysis failed ({0})',quickNames:'Quick mark names',resetQ:'Defaults',addQ:'+ Add',token:'GitHub token',tokenHint:'Only needed if the repository is private (token with Contents: read). Stored on this phone only.',resumed:'Resuming at {0}',share:'Share',recent:'Recent projects',
@@ -788,7 +799,7 @@ en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Op
  build:'build {0}',reopenFail:'The last opened video is no longer available.',clip:'clip',
  q:['Goal','Chance','Save','Foul'],preview:'Play clip',del:'Delete',jump:'Jump to mark',sel:'Select',
  betaNote:'Beta version: the app is still being tested and developed. Feedback is welcome.',
- helpMark:'Mark at {0}',shareApp:'Share app',theme:'Colour theme',thGreen:'Green',thBlue:'Blue',thDark:'Dark',thWine:'Wine',gLook:'Appearance & language',gMarks:'Marks & clips',gPlay:'Playback',gProj:'Projects',gUpd:'Updates',gData:'Backup, tips & sharing',reelBtn:'Play reel',reelDone:'Reel finished',reelReplay:'Replay',shareText:'highlights28: mark goals and chances in a match and export short clips. Nothing is uploaded.',linkCopied:'Link copied',timing:'Clip timing',navVideo:'Video'}
+ helpMark:'Mark at {0}',shareApp:'Share app',theme:'Colour theme',thGreen:'Green',thBlue:'Blue',thDark:'Dark',thWine:'Wine',gLook:'Appearance & language',gMarks:'Marks & clips',gPlay:'Playback',gProj:'Projects',gUpd:'Updates',gData:'Backup, tips & sharing',reelBtn:'Play highlights',reelDone:'Highlights finished',reelReplay:'Replay',shareText:'highlights28: mark goals and chances in a match and export short clips. Nothing is uploaded.',linkCopied:'Link copied',timing:'Clip timing',navVideo:'Video'}
 };
 const DEF={quick:null,delay:0,before:15,after:15,small:5,big:10,merge:false,prefix:'match',mode:'separate'};
 
@@ -1375,7 +1386,7 @@ function renderMarks(scrollNew){
 
     {const n=(m.name||'').trim();if(n){let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;c.style.borderLeft='4px solid '+['#4f9d7c','#d9ad4e','#5b8fd1','#d0785a','#a97bd1','#4fb5c4'][h%6]}}c.append(r1,r2,r3);list.appendChild(c);
   });
-  if(scrollNew){const n=list.querySelector('.new');if(n)n.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  if(scrollNew){const n=list.querySelector('.new');if(n&&n.offsetParent)n.scrollIntoView({block:'nearest',behavior:'smooth'})}
   renderExport();
 }
 function rangeTxt(m){const r=clipRange(m);return fmt(r.s)+'–'+fmt(r.e)}
