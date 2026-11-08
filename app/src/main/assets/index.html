@@ -567,6 +567,18 @@ html.fs .reel-bar{bottom:80px}
   .reelbtn{margin:0 0 12px}
   .by{margin:0}
 }
+/* ---- v15: marks tab = editor with inline clip preview ---- */
+#msheet .panel.full{border-radius:0;border:0;box-shadow:none}
+#mbody .hdr-row h2{display:none}
+#mbody .hdr-row{justify-content:flex-end;margin-top:2px}
+.pvbox{margin-top:12px;border-radius:16px;overflow:hidden;background:#000;border:1px solid var(--glass-b)}
+.pvbox video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#000}
+.pvbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;background:var(--bg2)}
+.pvbar .ibtn{height:38px;min-width:44px;width:44px;padding:0}
+.pvbar .chip{min-height:38px}
+.pvbar .time{margin-left:auto}
+.mark.open{border-color:rgba(var(--rgb),.55)}
+@media (max-width:699px) and (orientation:portrait){.vwrap{max-height:44vh}}
 </style>
 </head>
 <body>
@@ -637,7 +649,6 @@ html.fs .reel-bar{bottom:80px}
       <button class="chip" id="bAll" data-i="all"></button>
       <button class="chip" id="bNone" data-i="none"></button>
     </div>
-    <button class="msum" id="msum" hidden><span class="msi"><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2 4 2 4H5"/></svg></span><span class="mst"><b id="msT"></b><small id="msS"></small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     <button class="btn-main reelbtn" id="bReel" hidden><svg class="i" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><span id="bReelT"></span></button>
     <div id="tags" class="tags" hidden></div>
     <div id="sugg" class="sugg" hidden></div>
@@ -730,7 +741,7 @@ html.fs .reel-bar{bottom:80px}
     </div>
   </div>
 </div>
-<div class="sheet" id="msheet"><div class="panel full" role="dialog" aria-modal="true"><div class="mtr"><span class="time" id="mtime">0:00 / 0:00</span><button class="ibtn" id="mM5" aria-label="Back"></button><button class="ibtn" id="mPlay" aria-label="Play"></button><button class="ibtn" id="mP5" aria-label="Forward"></button><button class="btn-main" id="mMark"><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2 4 2 4H5"/></svg><span data-i="mark"></span></button></div><div class="xbody" id="mbody"></div></div></div>
+<div class="sheet" id="msheet"><div class="panel full" role="dialog" aria-modal="true"><div class="xhead"><h3><span data-i="marks"></span> <span id="mcnt2"></span></h3></div><div class="xbody" id="mbody"></div></div></div>
 <div class="onb" id="onb" hidden>
   <div class="card">
     <h3 id="onbH"></h3>
@@ -783,7 +794,7 @@ sk:{noVideo:'Otvor video zo zariadenia (mp4). Nič sa nenahráva.',open:'Otvori�
  build:'build {0}',reopenFail:'Naposledy otvorené video už nie je dostupné.',clip:'klip',
  q:['Gól','Šanca','Zákrok','Faul'],preview:'Prehrať klip',del:'Zmazať',jump:'Skoč na značku',sel:'Vybrať',
  betaNote:'Beta verzia: aplikácia sa stále testuje a vyvíja. Ďakujeme za spätnú väzbu.',
- helpMark:'Značka pri {0}',shareApp:'Zdieľať appku',theme:'Farebný motív',thGreen:'Zelená',thBlue:'Modrá',thDark:'Tmavá',thWine:'Vínová',gLook:'Vzhľad a jazyk',gMarks:'Značky a klipy',gPlay:'Prehrávanie',gProj:'Projekty',gUpd:'Aktualizácie',gData:'Zálohy, tipy a zdieľanie',reelBtn:'Prehrať zostrih',reelDone:'Zostrih dohraný',reelReplay:'Znova',shareText:'highlights28: označ góly a šance v zápase a exportuj krátke klipy. Nič sa nenahráva.',linkCopied:'Odkaz skopírovaný',timing:'Čas klipu',navVideo:'Video'},
+ helpMark:'Značka pri {0}',shareApp:'Zdieľať appku',theme:'Farebný motív',thGreen:'Zelená',thBlue:'Modrá',thDark:'Tmavá',thWine:'Vínová',gLook:'Vzhľad a jazyk',gMarks:'Značky a klipy',gPlay:'Prehrávanie',gProj:'Projekty',gUpd:'Aktualizácie',gData:'Zálohy, tipy a zdieľanie',reelBtn:'Prehrať zostrih',reelDone:'Zostrih dohraný',reelReplay:'Znova',inVideo:'Vo videu',shareText:'highlights28: označ góly a šance v zápase a exportuj krátke klipy. Nič sa nenahráva.',linkCopied:'Odkaz skopírovaný',timing:'Čas klipu',navVideo:'Video'},
 en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Open video',mark:'MARK',marks:'Marks',all:'All',none:'None',
  settings:'Settings',before:'Seconds before mark',after:'Seconds after mark',stepSmall:'Small skip (s)',stepBig:'Big skip (s)',
  prefix:'Default clip name',merge:'Merge overlapping clips',volKeys:'Volume: up = mark, down = −big skip',autoUpd:'Auto-update (Wi-Fi)',lang:'Language',updChecking:'Checking…',updCurrent:'You are up to date (build {0})',setStart:'Start here',setEnd:'End here',editClip:'Edit',zoom:'Zoom',trimStart:'Start',trimEnd:'End',modeFast:'Fast (lossless)',modePrecise:'Precise (re-encode)',newName:'New name',cancel:'Cancel',saveEdit:'Save as new',editBusy:'Processing…',editDone:'Edited clip saved',editErr:'Edit failed ({0})',renameFail:'Rename failed',volume:'Volume {0}%',allFolders:'Folders',gallery:'Gallery',noClips:'No exported clips yet.',noProj:'No project',shareAll:'Share all',delClip:'Delete',delSure:'Really delete?',showClips:'Show clips',backup:'Save backup',restore:'Restore backup',backupSaved:'Backup saved',backupFail:'Backup failed',backupBad:'Invalid backup file',restored:'Backup restored',delay:'Reaction delay (s)',prevM:'Previous mark',nextM:'Next mark',tips:'Show tips',onbNext:'Next',onbSkip:'Skip',onbDone:'Done',clipsN:'{0} clips',clipsN1:'{0} clip',clipsN2:'{0} clips',onb:[['Open a video','Tap the folder icon and pick a match from your phone. Nothing is uploaded. Every video is a project and saves itself.'],['Add marks','While watching tap MARK. Pick a name (Goal, Chance…) right away or undo the mark. Set a reaction delay in settings.'],['Landscape','Rotate the phone: tap left/right = ±5 s, centre = play/pause, thin bar at the bottom. Tap a mark on the slider to jump to it.'],['Audio suggestions','The Suggest button finds whistles and loud moments. Confirm with ✓ or dismiss.'],['Export and gallery','Export opens a window with clip names. Finished clips are in the gallery, in a folder per project, ready to share.']],manageMarks:'Manage marks ({0})',clearMarks:'Delete all',clearSugg:'Clear suggestions',noMarks:'No marks yet.',marksCleared:'Marks deleted',suggest:'Suggest',suggN:'Suggestions ({0})',acceptAll:'Accept all',dismissAll:'Dismiss',kindWhistle:'whistle',kindNoise:'noise',analyzing:'Analyzing {0}%',noSugg:'Nothing stood out.',suggFound:'Suggestions found: {0}',analyzeErr:'Analysis failed ({0})',quickNames:'Quick mark names',resetQ:'Defaults',addQ:'+ Add',token:'GitHub token',tokenHint:'Only needed if the repository is private (token with Contents: read). Stored on this phone only.',resumed:'Resuming at {0}',share:'Share',recent:'Recent projects',
@@ -799,7 +810,7 @@ en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Op
  build:'build {0}',reopenFail:'The last opened video is no longer available.',clip:'clip',
  q:['Goal','Chance','Save','Foul'],preview:'Play clip',del:'Delete',jump:'Jump to mark',sel:'Select',
  betaNote:'Beta version: the app is still being tested and developed. Feedback is welcome.',
- helpMark:'Mark at {0}',shareApp:'Share app',theme:'Colour theme',thGreen:'Green',thBlue:'Blue',thDark:'Dark',thWine:'Wine',gLook:'Appearance & language',gMarks:'Marks & clips',gPlay:'Playback',gProj:'Projects',gUpd:'Updates',gData:'Backup, tips & sharing',reelBtn:'Play highlights',reelDone:'Highlights finished',reelReplay:'Replay',shareText:'highlights28: mark goals and chances in a match and export short clips. Nothing is uploaded.',linkCopied:'Link copied',timing:'Clip timing',navVideo:'Video'}
+ helpMark:'Mark at {0}',shareApp:'Share app',theme:'Colour theme',thGreen:'Green',thBlue:'Blue',thDark:'Dark',thWine:'Wine',gLook:'Appearance & language',gMarks:'Marks & clips',gPlay:'Playback',gProj:'Projects',gUpd:'Updates',gData:'Backup, tips & sharing',reelBtn:'Play highlights',reelDone:'Highlights finished',reelReplay:'Replay',inVideo:'In video',shareText:'highlights28: mark goals and chances in a match and export short clips. Nothing is uploaded.',linkCopied:'Link copied',timing:'Clip timing',navVideo:'Video'}
 };
 const DEF={quick:null,delay:0,before:15,after:15,small:5,big:10,merge:false,prefix:'match',mode:'separate'};
 
@@ -1368,7 +1379,7 @@ function renderMarks(scrollNew){
     const ck=document.createElement('input');ck.type='checkbox';ck.checked=m.sel;ck.setAttribute('aria-label',t('sel'));
     ck.onchange=()=>{m.sel=ck.checked;saveMarks();renderExport();renderTicks()};cb.appendChild(ck);
     const tb=document.createElement('button');tb.className='tbtn';tb.textContent=fmt(m.t);tb.setAttribute('aria-label',t('jump'));
-    tb.onclick=()=>{seekTo(Math.max(0,m.t-2));closeMarksIfSheet()};
+    tb.onclick=()=>{if(isDesk())seekTo(Math.max(0,m.t-2));else pvOpen(m)};
     const nm=document.createElement('input');nm.className='nm';nm.type='text';nm.value=m.name;nm.placeholder=t('namePh');nm.maxLength=60;
     nm.oninput=()=>{m.name=nm.value;saveMarks()};
     r1.append(cb,tb,nm);
@@ -1380,13 +1391,14 @@ function renderMarks(scrollNew){
     const na=mkNum(m.after,x=>{m.after=x;saveMarks();rg.textContent=rangeTxt(m)},t('secAfter'));
     const lb3=document.createElement('span');lb3.textContent=t('secAfter');
     const rg=document.createElement('span');rg.className='range';rg.textContent=rangeTxt(m);
-    const pv=document.createElement('button');pv.className='ibtn';pv.innerHTML=ICON.play;pv.setAttribute('aria-label',t('preview'));pv.onclick=()=>{playClip(m);closeMarksIfSheet()};
+    const pv=document.createElement('button');pv.className='ibtn';pv.innerHTML=ICON.play;pv.setAttribute('aria-label',t('preview'));pv.onclick=()=>{if(isDesk())playClip(m);else pvOpen(m)};
     const dl=document.createElement('button');dl.className='ibtn';dl.innerHTML=ICON.trash;dl.setAttribute('aria-label',t('del'));dl.onclick=()=>delMark(m);
-    r1.append(pv,dl);const r3=document.createElement('div');r3.className='r3';r3.append(nb,lb2,na,lb3);rg.setAttribute('role','button');rg.tabIndex=0;rg.title=t('timing');rg.onclick=()=>c.classList.toggle('open');r2.append(lb,rg);
+    r1.append(pv,dl);const r3=document.createElement('div');r3.className='r3';r3.append(nb,lb2,na,lb3);rg.setAttribute('role','button');rg.tabIndex=0;rg.title=t('timing');rg.onclick=()=>{if(isDesk())c.classList.toggle('open');else pvOpen(m)};r2.append(lb,rg);
 
     {const n=(m.name||'').trim();if(n){let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;c.style.borderLeft='4px solid '+['#4f9d7c','#d9ad4e','#5b8fd1','#d0785a','#a97bd1','#4fb5c4'][h%6]}}c.append(r1,r2,r3);list.appendChild(c);
   });
   if(scrollNew){const n=list.querySelector('.new');if(n&&n.offsetParent)n.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  pvPlace();
   renderExport();
 }
 function rangeTxt(m){const r=clipRange(m);return fmt(r.s)+'–'+fmt(r.e)}
@@ -1400,7 +1412,43 @@ async function shareApp(){
   catch(e){try{const ta=document.createElement('textarea');ta.value=SHARE_URL;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast(t('linkCopied'),'ok')}catch(_){toast(SHARE_URL,'info')}}
 }
 $('#btnShare').onclick=shareApp;$('#bShareS').onclick=shareApp;
-function closeMarksIfSheet(){const ms=$('#msheet');if(ms&&ms.classList.contains('open'))ms.classList.remove('open')}
+var PV={id:null,want:false},MV=null,pvBox=null;
+function isDesk(){return matchMedia('(min-width:1000px) and (min-height:521px)').matches}
+function pvRange(){const m=S.marks.find(x=>x.id===PV.id);return m?clipRange(m):null}
+function pvEnsure(){if(pvBox)return;
+  pvBox=document.createElement('div');pvBox.className='pvbox';
+  pvBox.innerHTML='<video playsinline></video><div class="pvbar"><button class="ibtn" data-pv="play" aria-label="Play"></button><button class="chip" data-pv="s"></button><button class="chip" data-pv="e"></button><button class="chip on" data-pv="v"></button><span class="time" data-pv="t"></span></div>';
+  MV=pvBox.querySelector('video');const q=k=>pvBox.querySelector('[data-pv="'+k+'"]');
+  const cur=()=>S.marks.find(x=>x.id===PV.id);
+  q('play').onclick=()=>{if(MV.paused){PV.want=true;MV.play().catch(()=>{})}else{PV.want=false;MV.pause()}};
+  q('s').onclick=()=>{const m=cur();if(m){m.before=clamp(Math.round(m.t-MV.currentTime),0,300);saveMarks();renderMarks()}};
+  q('e').onclick=()=>{const m=cur();if(m){m.after=clamp(Math.round(MV.currentTime-m.t),0,300);saveMarks();renderMarks()}};
+  q('v').onclick=()=>{const m=cur();if(m){seekTo(Math.max(0,m.t-2));closeAll()}};
+  const ic=()=>{q('play').innerHTML=MV.paused?ICON.play:ICON.pause};
+  MV.addEventListener('play',ic);MV.addEventListener('pause',ic);
+  MV.addEventListener('timeupdate',()=>{if(PV.id==null)return;const r=pvRange();if(!r)return;
+    if(MV.currentTime>=r.e-0.05){MV.currentTime=r.s;if(PV.want)MV.play().catch(()=>{})}
+    else if(MV.currentTime<r.s-0.5)MV.currentTime=r.s;
+    q('t').textContent=fmt(Math.max(0,MV.currentTime-r.s))+' / '+fmt(r.e-r.s)});
+  MV.addEventListener('click',()=>q('play').click());}
+function pvPlace(){if(PV.id==null)return;const c=document.querySelector('#list .mark[data-id="'+PV.id+'"]');
+  if(!c){pvStop();return}
+  pvEnsure();c.classList.add('open');c.appendChild(pvBox);
+  const q=k=>pvBox.querySelector('[data-pv="'+k+'"]');q('s').textContent=t('setStart');q('e').textContent=t('setEnd');q('v').textContent=t('inVideo');
+  q('play').innerHTML=MV.paused?ICON.play:ICON.pause;
+  if(PV.want&&MV.paused)MV.play().catch(()=>{})}
+function pvStop(){PV.id=null;PV.want=false;if(MV)MV.pause();if(pvBox&&pvBox.parentNode)pvBox.remove();
+  document.querySelectorAll('#list .mark.open').forEach(c=>c.classList.remove('open'))}
+function pvOpen(m){
+  if(PV.id===m.id){pvStop();return}
+  const was=PV.id!=null;if(was)pvStop();
+  v.pause();pvEnsure();PV.id=m.id;PV.want=true;
+  if(MV.dataset.src!==v.src){MV.dataset.src=v.src;MV.src=v.src;MV.load()}
+  const r=clipRange(m),go=()=>{MV.currentTime=r.s;MV.play().catch(()=>{})};
+  if(MV.readyState>0)go();else MV.addEventListener('loadedmetadata',go,{once:true});
+  renderMarks();
+  const c=document.querySelector('#list .mark[data-id="'+m.id+'"]');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function closeMarksIfSheet(){const ms=$('#msheet');if(ms&&ms.classList.contains('open')){ms.classList.remove('open');pvStop()}}
 function closeAll(){closeMarksIfSheet();if(gal.classList.contains('open'))$('#gClose').click();if(xs.classList.contains('open'))closeX();if(sheet.classList.contains('open'))closeSheet()}
 const THEMES={green:{n:'thGreen',c:['#4f9d7c','#4a7f94'],bg:'#1c1b1a'},blue:{n:'thBlue',c:['#4b86d0','#3fa2c4'],bg:'#151a21'},dark:{n:'thDark',c:['#ece7dc','#c9c3b8'],bg:'#1a1a19'},wine:{n:'thWine',c:['#d17f90','#b0607f'],bg:'#1f1719'}};
 function applyTheme(k,save){if(!THEMES[k])k='green';document.documentElement.setAttribute('data-theme',k);const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=THEMES[k].bg;if(save)ls.set('h28:theme',k)}
@@ -1465,16 +1513,10 @@ $('#btnSet').addEventListener('click',renderThemes);
  });
 })();
 $('#navHome').onclick=closeAll;
-function sizeM(){const st=$('.stage');if(!st)return;$('#msheet').style.top=Math.round(st.getBoundingClientRect().bottom+10)+'px'}
-function updM(){$('#mtime').textContent=$('#time').textContent;$('#mPlay').innerHTML=v.paused?ICON.play:ICON.pause}
-$('#navMarks').onclick=()=>{if($('#msheet').classList.contains('open'))return closeAll();closeAll();$('#mM5').textContent='\u2212'+S.set.small;$('#mP5').textContent='+'+S.set.small;updM();sizeM();$('#msheet').classList.add('open')};
-$('#mM5').onclick=()=>seekBy(-S.set.small);$('#mP5').onclick=()=>seekBy(S.set.small);$('#mPlay').onclick=togglePlay;$('#mMark').onclick=addMark;
-['timeupdate','play','pause','loadedmetadata'].forEach(e=>v.addEventListener(e,updM));
-window.addEventListener('resize',()=>{if($('#msheet').classList.contains('open'))sizeM()});
-$('#msum').onclick=()=>$('#navMarks').click();
+$('#navMarks').onclick=()=>{if($('#msheet').classList.contains('open'))return closeAll();closeAll();$('#msheet').classList.add('open')};
 (()=>{const mq=matchMedia('(min-width:1000px) and (min-height:521px)');
  function place(){const b=$('#mbody'),side=$('.side'),by=side.querySelector('.by');
-  [$('.hdr-row'),$('#tags'),$('#sugg'),$('#list')].filter(Boolean).forEach(e=>{if(mq.matches)side.insertBefore(e,by);else b.appendChild(e)});
+  [$('#bReel'),$('.hdr-row'),$('#tags'),$('#sugg'),$('#list')].filter(Boolean).forEach(e=>{if(mq.matches)side.insertBefore(e,by);else b.appendChild(e)});
   if(mq.matches)closeMarksIfSheet()}
  place();if(mq.addEventListener)mq.addEventListener('change',place)})();
 $('#navGal').onclick=()=>{if(gal.classList.contains('open'))return closeAll();closeAll();$('#btnGal').click()};
