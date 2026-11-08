@@ -579,6 +579,13 @@ html.fs .reel-bar{bottom:80px}
 .pvbar .time{margin-left:auto}
 .mark.open{border-color:rgba(var(--rgb),.55)}
 @media (max-width:699px) and (orientation:portrait){.vwrap{max-height:44vh}}
+/* ---- v16: mark navigation row ---- */
+.mnav{display:none;align-items:center;gap:8px;margin:6px 0 10px}
+.mnav .chip{flex:1;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:12px;color:var(--tx)}
+.mnav .chip[disabled]{opacity:.35}
+.mncnt{min-width:58px;text-align:center;font:700 14px var(--disp);color:var(--acc2)}
+@media (max-width:699px) and (orientation:portrait){.mnav{display:flex}#bPrevM,#bNextM{display:none}}
+html.fs .mnav{display:none!important}
 </style>
 </head>
 <body>
@@ -637,6 +644,7 @@ html.fs .reel-bar{bottom:80px}
         <button class="ibtn" id="bBigP" aria-label="+big"></button>
         <button class="ibtn mk" id="bNextM" data-ia="nextM" aria-label="Next mark"><svg class="i" viewBox="0 0 24 24"><path d="M18 5v14M6 5l9 7-9 7z"/></svg></button>
       </div>
+      <div class="mnav" id="mnav"><button class="chip" id="mnPrev"><svg class="i" viewBox="0 0 24 24"><path d="M6 5v14M18 5l-9 7 9 7z"/></svg><span data-i="mnPrev"></span></button><span class="mncnt" id="mnCnt">–</span><button class="chip" id="mnNext"><span data-i="mnNext"></span><svg class="i" viewBox="0 0 24 24"><path d="M18 5v14M6 5l9 7-9 7z"/></svg></button></div>
       <button class="btn-main markbtn" id="bMark" data-ia="mark" aria-label="Mark"><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2 4 2 4H5"/></svg><span data-i="mark"></span></button>
       <div class="quick" id="quick" hidden></div>
     </div>
@@ -794,7 +802,7 @@ sk:{noVideo:'Otvor video zo zariadenia (mp4). Nič sa nenahráva.',open:'Otvori�
  build:'build {0}',reopenFail:'Naposledy otvorené video už nie je dostupné.',clip:'klip',
  q:['Gól','Šanca','Zákrok','Faul'],preview:'Prehrať klip',del:'Zmazať',jump:'Skoč na značku',sel:'Vybrať',
  betaNote:'Beta verzia: aplikácia sa stále testuje a vyvíja. Ďakujeme za spätnú väzbu.',
- helpMark:'Značka pri {0}',shareApp:'Zdieľať appku',theme:'Farebný motív',thGreen:'Zelená',thBlue:'Modrá',thDark:'Tmavá',thWine:'Vínová',gLook:'Vzhľad a jazyk',gMarks:'Značky a klipy',gPlay:'Prehrávanie',gProj:'Projekty',gUpd:'Aktualizácie',gData:'Zálohy, tipy a zdieľanie',reelBtn:'Prehrať zostrih',reelDone:'Zostrih dohraný',reelReplay:'Znova',inVideo:'Vo videu',shareText:'highlights28: označ góly a šance v zápase a exportuj krátke klipy. Nič sa nenahráva.',linkCopied:'Odkaz skopírovaný',timing:'Čas klipu',navVideo:'Video'},
+ helpMark:'Značka pri {0}',shareApp:'Zdieľať appku',theme:'Farebný motív',thGreen:'Zelená',thBlue:'Modrá',thDark:'Tmavá',thWine:'Vínová',gLook:'Vzhľad a jazyk',gMarks:'Značky a klipy',gPlay:'Prehrávanie',gProj:'Projekty',gUpd:'Aktualizácie',gData:'Zálohy, tipy a zdieľanie',reelBtn:'Prehrať zostrih',reelDone:'Zostrih dohraný',reelReplay:'Znova',inVideo:'Vo videu',mnPrev:'Predošlá',mnNext:'Ďalšia',shareText:'highlights28: označ góly a šance v zápase a exportuj krátke klipy. Nič sa nenahráva.',linkCopied:'Odkaz skopírovaný',timing:'Čas klipu',navVideo:'Video'},
 en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Open video',mark:'MARK',marks:'Marks',all:'All',none:'None',
  settings:'Settings',before:'Seconds before mark',after:'Seconds after mark',stepSmall:'Small skip (s)',stepBig:'Big skip (s)',
  prefix:'Default clip name',merge:'Merge overlapping clips',volKeys:'Volume: up = mark, down = −big skip',autoUpd:'Auto-update (Wi-Fi)',lang:'Language',updChecking:'Checking…',updCurrent:'You are up to date (build {0})',setStart:'Start here',setEnd:'End here',editClip:'Edit',zoom:'Zoom',trimStart:'Start',trimEnd:'End',modeFast:'Fast (lossless)',modePrecise:'Precise (re-encode)',newName:'New name',cancel:'Cancel',saveEdit:'Save as new',editBusy:'Processing…',editDone:'Edited clip saved',editErr:'Edit failed ({0})',renameFail:'Rename failed',volume:'Volume {0}%',allFolders:'Folders',gallery:'Gallery',noClips:'No exported clips yet.',noProj:'No project',shareAll:'Share all',delClip:'Delete',delSure:'Really delete?',showClips:'Show clips',backup:'Save backup',restore:'Restore backup',backupSaved:'Backup saved',backupFail:'Backup failed',backupBad:'Invalid backup file',restored:'Backup restored',delay:'Reaction delay (s)',prevM:'Previous mark',nextM:'Next mark',tips:'Show tips',onbNext:'Next',onbSkip:'Skip',onbDone:'Done',clipsN:'{0} clips',clipsN1:'{0} clip',clipsN2:'{0} clips',onb:[['Open a video','Tap the folder icon and pick a match from your phone. Nothing is uploaded. Every video is a project and saves itself.'],['Add marks','While watching tap MARK. Pick a name (Goal, Chance…) right away or undo the mark. Set a reaction delay in settings.'],['Landscape','Rotate the phone: tap left/right = ±5 s, centre = play/pause, thin bar at the bottom. Tap a mark on the slider to jump to it.'],['Audio suggestions','The Suggest button finds whistles and loud moments. Confirm with ✓ or dismiss.'],['Export and gallery','Export opens a window with clip names. Finished clips are in the gallery, in a folder per project, ready to share.']],manageMarks:'Manage marks ({0})',clearMarks:'Delete all',clearSugg:'Clear suggestions',noMarks:'No marks yet.',marksCleared:'Marks deleted',suggest:'Suggest',suggN:'Suggestions ({0})',acceptAll:'Accept all',dismissAll:'Dismiss',kindWhistle:'whistle',kindNoise:'noise',analyzing:'Analyzing {0}%',noSugg:'Nothing stood out.',suggFound:'Suggestions found: {0}',analyzeErr:'Analysis failed ({0})',quickNames:'Quick mark names',resetQ:'Defaults',addQ:'+ Add',token:'GitHub token',tokenHint:'Only needed if the repository is private (token with Contents: read). Stored on this phone only.',resumed:'Resuming at {0}',share:'Share',recent:'Recent projects',
@@ -810,7 +818,7 @@ en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Op
  build:'build {0}',reopenFail:'The last opened video is no longer available.',clip:'clip',
  q:['Goal','Chance','Save','Foul'],preview:'Play clip',del:'Delete',jump:'Jump to mark',sel:'Select',
  betaNote:'Beta version: the app is still being tested and developed. Feedback is welcome.',
- helpMark:'Mark at {0}',shareApp:'Share app',theme:'Colour theme',thGreen:'Green',thBlue:'Blue',thDark:'Dark',thWine:'Wine',gLook:'Appearance & language',gMarks:'Marks & clips',gPlay:'Playback',gProj:'Projects',gUpd:'Updates',gData:'Backup, tips & sharing',reelBtn:'Play highlights',reelDone:'Highlights finished',reelReplay:'Replay',inVideo:'In video',shareText:'highlights28: mark goals and chances in a match and export short clips. Nothing is uploaded.',linkCopied:'Link copied',timing:'Clip timing',navVideo:'Video'}
+ helpMark:'Mark at {0}',shareApp:'Share app',theme:'Colour theme',thGreen:'Green',thBlue:'Blue',thDark:'Dark',thWine:'Wine',gLook:'Appearance & language',gMarks:'Marks & clips',gPlay:'Playback',gProj:'Projects',gUpd:'Updates',gData:'Backup, tips & sharing',reelBtn:'Play highlights',reelDone:'Highlights finished',reelReplay:'Replay',inVideo:'In video',mnPrev:'Previous',mnNext:'Next',shareText:'highlights28: mark goals and chances in a match and export short clips. Nothing is uploaded.',linkCopied:'Link copied',timing:'Clip timing',navVideo:'Video'}
 };
 const DEF={quick:null,delay:0,before:15,after:15,small:5,big:10,merge:false,prefix:'match',mode:'separate'};
 
@@ -1398,7 +1406,7 @@ function renderMarks(scrollNew){
     {const n=(m.name||'').trim();if(n){let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;c.style.borderLeft='4px solid '+['#4f9d7c','#d9ad4e','#5b8fd1','#d0785a','#a97bd1','#4fb5c4'][h%6]}}c.append(r1,r2,r3);list.appendChild(c);
   });
   if(scrollNew){const n=list.querySelector('.new');if(n&&n.offsetParent)n.scrollIntoView({block:'nearest',behavior:'smooth'})}
-  pvPlace();
+  pvPlace();updMn();
   renderExport();
 }
 function rangeTxt(m){const r=clipRange(m);return fmt(r.s)+'–'+fmt(r.e)}
@@ -1413,6 +1421,12 @@ async function shareApp(){
 }
 $('#btnShare').onclick=shareApp;$('#bShareS').onclick=shareApp;
 var PV={id:null,want:false},MV=null,pvBox=null;
+function updMn(){const c=$('#mnCnt');if(!c)return;const n=S.marks.length,cur=v.currentTime||0;let i=0;
+  S.marks.forEach(m=>{if(markStart(m)<=cur+.5)i++});
+  c.textContent=n?i+' / '+n:'\u2013';
+  $('#mnPrev').disabled=!S.marks.some(x=>markStart(x)<cur-1);$('#mnNext').disabled=!S.marks.some(x=>markStart(x)>cur+.5)}
+['timeupdate','seeked','loadedmetadata'].forEach(e=>v.addEventListener(e,updMn));
+$('#mnPrev').onclick=()=>$('#bPrevM').click();$('#mnNext').onclick=()=>$('#bNextM').click();
 function isDesk(){return matchMedia('(min-width:1000px) and (min-height:521px)').matches}
 function pvRange(){const m=S.marks.find(x=>x.id===PV.id);return m?clipRange(m):null}
 function pvEnsure(){if(pvBox)return;
