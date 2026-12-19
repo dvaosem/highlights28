@@ -38,7 +38,25 @@ class UpdateJob : JobService() {
 class InstallReceiver : BroadcastReceiver() {
     @Suppress("DEPRECATION")
     override fun onReceive(ctx: Context, i: Intent) {
-        if (i.getIntExtra(PackageInstaller.EXTRA_STATUS, -1) != PackageInstaller.STATUS_PENDING_USER_ACTION) return
+        val st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, -1)
+        if (st == PackageInstaller.STATUS_SUCCESS) return
+        if (st != PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            val msg = "Inštalácia zlyhala (" + st + "): " + (i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "")
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                android.widget.Toast.makeText(ctx.applicationContext, msg, android.widget.Toast.LENGTH_LONG).show()
+            }
+            try {
+                val nm0 = ctx.getSystemService(NotificationManager::class.java)
+                nm0.createNotificationChannel(NotificationChannel("update", "Aktualizácie", NotificationManager.IMPORTANCE_DEFAULT))
+                nm0.notify(
+                    3,
+                    NotificationCompat.Builder(ctx, "update").setSmallIcon(R.drawable.ic_stat)
+                        .setContentTitle("highlights28").setContentText(msg).setStyle(NotificationCompat.BigTextStyle().bigText(msg)).build()
+                )
+            } catch (_: Exception) {
+            }
+            return
+        }
         val confirm = i.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
         confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (MainActivity.foreground) {
