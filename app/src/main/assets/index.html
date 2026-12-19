@@ -834,6 +834,12 @@ html body .nav .ni svg{width:23px;height:23px;transform:none;filter:none;transit
 html body .nav .ni.active svg,html body .nav #bExport.active svg{color:var(--acc);transform:none;filter:none}
 html body .nav #bExport:has(.nbadge:not([hidden])){color:var(--acc2)}
 @media (min-width:700px){html body .nav{left:50%;right:auto;transform:translateX(-50%);width:min(560px,100%);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0}}
+
+.ctrl .time{font-size:13px;letter-spacing:-.03em;flex:none}
+.ctrl .row.between{gap:6px;flex-wrap:nowrap}
+.ctrl .rates{flex:1;min-width:0;justify-content:center;gap:3px}
+.ctrl .rates .chip{padding:0 9px;min-width:0;flex:0 1 auto}
+.ctrl .volc{flex:none}
 </style>
 </head>
 <body>
@@ -841,6 +847,7 @@ html body .nav #bExport:has(.nbadge:not([hidden])){color:var(--acc2)}
 <header>
   <div class="logo">hl<b>28</b><span style="font-size:9px;font-weight:600;letter-spacing:.08em;border:1px solid var(--mut);color:var(--mut);border-radius:4px;padding:1px 4px;margin-left:6px;vertical-align:middle">BETA</span></div>
   <div class="vname" id="vname"></div>
+  <button class="ibtn" id="btnSaveProj" aria-label="Save project" title="Save project"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg></button>
   <button class="ibtn" id="btnShare" aria-label="Share app"><svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button>
   <button class="ibtn" id="btnGal" data-ia="gallery" aria-label="Gallery"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
   <button class="ibtn" id="btnOpen" data-ia="open" aria-label="Open"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
@@ -1833,7 +1840,7 @@ function renderMarks(scrollNew){
   renderExport();setTimeout(thGen,300);
 }
 function rangeTxt(m){const r=clipRange(m),f=(Number.isInteger(m.before)&&Number.isInteger(m.after))?fmt:fmt1;return f(r.s)+'–'+f(r.e)}
-$('#bSaveProj').onclick=saveProject;
+$('#bSaveProj').onclick=saveProject;$('#btnSaveProj').onclick=saveProject;
 $('#bAll').onclick=()=>{S.marks.forEach(m=>m.sel=true);saveMarks();renderMarks();renderTicks()};
 $('#bNone').onclick=()=>{S.marks.forEach(m=>m.sel=false);saveMarks();renderMarks();renderTicks()};
 const SHARE_URL='https://dvaosem.com/hl28/';
