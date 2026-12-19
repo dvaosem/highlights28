@@ -1267,18 +1267,20 @@ let volG=null,volT=null;
     off:'<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/></svg>'};
   let vol=1,muted=false;
   try{const o=JSON.parse(localStorage.getItem('h28:vol')||'null');if(o){vol=o.v;muted=!!o.m}}catch(_){}
-  function apply(){
+  try{if(AB&&AB.getVolume){const g=AB.getVolume();if(g>0)vol=g}}catch(_){}
+  const NAT=!!(AB&&AB.setVolume);
+  function apply(user){
     const eff=muted?0:vol;
-    try{if(AB&&AB.setVolume)AB.setVolume(eff)}catch(_){}
-    vid.volume=eff;vid.muted=muted||eff===0;
+    if(user===true){try{if(NAT)AB.setVolume(eff)}catch(_){}}
+    vid.volume=NAT?1:eff;vid.muted=NAT?muted:(muted||eff===0);
     sl.value=Math.round(eff*100);b.innerHTML=(muted||eff===0)?ICON.off:ICON.on;
     b.setAttribute('aria-pressed',muted||eff===0);
     try{localStorage.setItem('h28:vol',JSON.stringify({v:vol,m:muted}))}catch(_){}
   }
-  b.addEventListener('click',()=>{if(!muted&&vol===0)vol=.5;muted=!muted;apply()});
-  sl.addEventListener('input',()=>{vol=sl.value/100;muted=vol===0;apply()});
-  document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;if(e.key==='m'||e.key==='M'){muted=!muted;apply()}});
-  apply();
+  b.addEventListener('click',()=>{if(!muted&&vol===0)vol=.5;muted=!muted;apply(true)});
+  sl.addEventListener('input',()=>{vol=sl.value/100;muted=vol===0;apply(true)});
+  document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;if(e.key==='m'||e.key==='M'){muted=!muted;apply(true)}});
+  apply(false);
 })();
 (()=>{
   const root=document.documentElement,b=$('#bFs');
