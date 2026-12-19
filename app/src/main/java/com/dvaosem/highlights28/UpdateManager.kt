@@ -14,47 +14,21 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
-/** Samoaktualizácia: bez tokenu z dvaosem.com/hl28/apk/ (latest.json + APK), s tokenom z GitHub Releases. */
+/** Samoaktualizácia: GitHub Releases verejného repa dvaosem/highlights28, bez tokenu. */
 object UpdateManager {
     private const val API = "https://api.github.com/repos/dvaosem/highlights28/releases/latest"
     private const val DOWNLOAD_PREFIX = "https://github.com/dvaosem/highlights28/releases/download/"
-    private const val API_ASSET_PREFIX = "https://api.github.com/repos/dvaosem/highlights28/releases/assets/"
     private const val ASSET = "highlights28.apk"
-    private const val HOST = "https://dvaosem.com/hl28/apk/"
 
     data class Info(val build: Int, val url: String?)
 
-    fun token(ctx: Context): String =
-        ctx.getSharedPreferences("h28", Context.MODE_PRIVATE).getString("token", "") ?: ""
-
-    fun setToken(ctx: Context, t: String) {
-        ctx.getSharedPreferences("h28", Context.MODE_PRIVATE).edit().putString("token", t.trim()).apply()
-    }
-
-    private fun latestHost(): Info {
-        val c = URL(HOST + "latest.json").openConnection() as HttpURLConnection
-        c.connectTimeout = 10000
-        c.readTimeout = 10000
-        c.setRequestProperty("User-Agent", "highlights28")
-        c.useCaches = false
-        try {
-            if (c.responseCode != 200) throw IOException("HTTP ${c.responseCode}")
-            val j = JSONObject(c.inputStream.bufferedReader().use { it.readText() })
-            return Info(j.getInt("build"), j.optString("url", HOST + ASSET))
-        } finally {
-            c.disconnect()
-        }
-    }
-
     fun latest(ctx: Context): Info {
-        val tok = token(ctx)
-        if (tok.isEmpty()) return latestHost()
         val c = URL(API).openConnection() as HttpURLConnection
         c.connectTimeout = 10000
         c.readTimeout = 10000
         c.setRequestProperty("Accept", "application/vnd.github+json")
         c.setRequestProperty("User-Agent", "highlights28")
-        if (tok.isNotEmpty()) c.setRequestProperty("Authorization", "Bearer $tok")
+        c.useCaches = false
         try {
             if (c.responseCode != 200) throw IOException("HTTP ${c.responseCode}")
             val j = JSONObject(c.inputStream.bufferedReader().use { it.readText() })
@@ -64,8 +38,7 @@ object UpdateManager {
             val assets = j.getJSONArray("assets")
             for (i in 0 until assets.length()) {
                 val a = assets.getJSONObject(i)
-                if (a.getString("name") == ASSET)
-                    url = if (tok.isNotEmpty()) a.getString("url") else a.getString("browser_download_url")
+                if (a.getString("name") == ASSET) url = a.getString("browser_download_url")
             }
             return Info(build, url)
         } finally {
@@ -74,8 +47,7 @@ object UpdateManager {
     }
 
     fun download(ctx: Context, url: String, onProgress: (Int) -> Unit): File {
-        if (!url.startsWith(DOWNLOAD_PREFIX) && !url.startsWith(API_ASSET_PREFIX) && !url.startsWith(HOST)) throw IOException("bad url")
-        val tok = token(ctx)
+        if (!url.startsWith(DOWNLOAD_PREFIX)) throw IOException("bad url")
         val dir = File(ctx.cacheDir, "updates").apply { mkdirs() }
         val out = File(dir, ASSET)
         var cur = url
@@ -87,10 +59,6 @@ object UpdateManager {
             c.connectTimeout = 15000
             c.readTimeout = 30000
             c.setRequestProperty("User-Agent", "highlights28")
-            if (cur.startsWith(API_ASSET_PREFIX) && tok.isNotEmpty()) {
-                c.setRequestProperty("Authorization", "Bearer $tok")
-                c.setRequestProperty("Accept", "application/octet-stream")
-            }
             val code = c.responseCode
             if (code in intArrayOf(301, 302, 303, 307, 308)) {
                 val loc = c.getHeaderField("Location") ?: throw IOException("redirect")

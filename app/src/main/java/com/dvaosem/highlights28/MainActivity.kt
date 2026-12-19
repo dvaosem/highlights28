@@ -522,12 +522,6 @@ class MainActivity : Activity() {
             return "ok"
         }
 
-        @JavascriptInterface
-        fun hasToken(): Boolean = UpdateManager.token(this@MainActivity).isNotEmpty()
-
-        @JavascriptInterface
-        fun setToken(t: String) = UpdateManager.setToken(this@MainActivity, t)
-
         /** Text poslednej chyby (pád appky), prázdny ak žiadna. */
         @JavascriptInterface
         fun lastCrash(): String = try {
