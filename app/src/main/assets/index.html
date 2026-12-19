@@ -844,6 +844,17 @@ html body .nav #bExport:has(.nbadge:not([hidden])){color:var(--acc2)}
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 </style>
+<style id="claude-nav">
+/* Spodná lišta v štýle Claude app (ako ostatné appky 28): zaoblený panel, len ikony, aktívna ako pilulka */
+html body nav#nav{left:0!important;right:0!important;bottom:0!important;top:auto!important;transform:none!important;width:auto!important;max-width:none!important;margin:0!important;border-radius:26px 26px 0 0!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--tx) 8%,transparent)!important;background:color-mix(in srgb,var(--bg) 94%,transparent)!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;box-shadow:0 -10px 30px -18px rgba(0,0,0,.45)!important;padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))!important;gap:8px!important;justify-content:space-around!important;align-items:center!important}
+html body nav#nav::before,html body nav#nav::after{display:none!important}
+html body nav#nav .ni{flex:1 1 0!important;max-width:96px!important;flex-direction:row!important;gap:0!important;height:50px!important;min-height:50px!important;padding:0 6px!important;border-radius:18px!important;background:none!important;box-shadow:none!important;color:var(--mut)!important;font-size:0!important}
+html body nav#nav .ni svg{width:24px!important;height:24px!important}
+html body nav#nav .ni>span{display:none!important}
+html body nav#nav .ni .nbadge{font-size:10px!important}
+html body nav#nav .ni.active{color:var(--tx)!important;background:color-mix(in srgb,var(--tx) 11%,transparent)!important}
+html body nav#nav .ni::before,html body nav#nav .ni::after{display:none!important}
+</style>
 </head>
 <body>
 
