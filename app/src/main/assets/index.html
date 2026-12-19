@@ -787,6 +787,39 @@ html.fs .vgrip{display:none!important}
 #sheet .panel{padding-top:calc(18px + env(safe-area-inset-top))}
 #sGrip{display:none}
 }
+
+/* === design v2: vlajky na lište, MARK ako hrdina, výsledková tabuľa, miniatúry, presný čas, lupa === */
+.tick{width:3px;height:26px;top:3px;border-radius:1px}
+.tick::before{content:'';position:absolute;left:3px;top:0;width:10px;height:8px;background:inherit;clip-path:polygon(0 0,100% 50%,0 100%)}
+.tick.sug::before{display:none}
+.ctrl .time{font:700 15px/1 var(--mono);color:var(--tx);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.markbtn{min-height:68px;border-radius:22px;font-size:20px;letter-spacing:.12em;background:var(--acc)!important;color:var(--onacc)!important;border:0!important;box-shadow:0 10px 30px -12px rgba(var(--rgb),.9)!important}
+.markbtn.ok{background:var(--grn)!important}
+.mark .r1{align-items:center}
+.mark .r1 .tbtn{margin-right:auto}
+.mark .r1n{margin-top:6px}
+.mark .r1n input.nm{width:100%;height:40px}
+.mth{position:relative;flex:none;width:76px;height:44px;border-radius:9px;background:#0b0b0a center/cover no-repeat;border:1px solid var(--line);cursor:pointer;overflow:hidden}
+.mth::after{content:'';position:absolute;right:5px;bottom:5px;border-left:9px solid rgba(255,255,255,.92);border-top:6px solid transparent;border-bottom:6px solid transparent;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.mark .mth .cb{position:absolute;left:0;top:0;width:28px;height:28px;background:rgba(0,0,0,.5);border-radius:0 0 9px 0;transform:none}
+.mark .mth .cb input{width:17px;height:17px}
+.pvtrack{position:relative;flex:1;min-width:0;height:48px;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none;outline:0}
+.pvtrack::before{content:'';position:absolute;left:0;right:0;top:50%;height:8px;margin-top:-4px;border-radius:4px;background:linear-gradient(90deg,rgba(255,255,255,.14) var(--a,0%),rgba(var(--rgb),.65) var(--a,0%),rgba(var(--rgb),.65) var(--b,100%),rgba(255,255,255,.14) var(--b,100%))}
+.pvthumb{position:absolute;top:50%;left:var(--p,0%);width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#fff;border:2px solid var(--bg2);box-shadow:0 1px 5px rgba(0,0,0,.55);transition:transform .14s}
+.pvtrack.fine .pvthumb{transform:scale(2);background:var(--acc)}
+.pvbub{position:absolute;left:clamp(36px,var(--p,0%),calc(100% - 36px));bottom:100%;transform:translate(-50%,2px);padding:4px 10px;border-radius:10px;background:rgba(0,0,0,.82);color:#fff;font:700 13px/1.1 var(--mono);white-space:nowrap;display:none;pointer-events:none;z-index:5}
+.pvtrack.drag .pvbub{display:block}
+.pvtrack.fine .pvbub{font-size:22px;padding:8px 14px;transform:translate(-50%,-16px);border:1px solid var(--acc)}
+.pvtrack.fine .pvbub::after{content:' \00d7 12';font-size:11px;color:var(--acc2)}
+.pvlb span{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;padding:6px 2px}
+.tdlg{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.tdc{width:100%;max-width:360px;background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.tdc h3{margin:0 0 10px;font:800 16px var(--disp)}
+.tdc label{display:block;font-size:12px;color:var(--mut);margin:8px 0 4px}
+.tdr{display:flex;gap:8px}
+.tdr input{flex:1;min-width:0;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--tx);padding:0 12px;font:700 20px var(--mono);font-variant-numeric:tabular-nums}
+.tdh{font-size:12px;color:var(--mut);margin-top:10px}
+.tdb{display:flex;gap:8px;margin-top:14px}.tdb button{flex:1}
 </style>
 </head>
 <body>
@@ -857,6 +890,7 @@ html.fs .vgrip{display:none!important}
     <div class="hdr-row">
       <h2><span data-i="marks"></span> <span id="cnt" style="color:var(--mut)"></span></h2>
       <button class="chip" id="bSuggest" data-i="suggest"></button>
+      <button class="chip" id="bSaveProj" data-i="saveProj"></button>
       <button class="chip" id="bAll" data-i="all"></button>
       <button class="chip" id="bNone" data-i="none"></button>
     </div>
@@ -1015,7 +1049,7 @@ sk:{noVideo:'Otvor video zo zariadenia (mp4). Nič sa nenahráva.',open:'Otvori�
  build:'build {0}',reopenFail:'Naposledy otvorené video už nie je dostupné.',clip:'klip',
  q:['Gól','Šanca','Zákrok','Faul'],preview:'Prehrať klip',del:'Zmazať',jump:'Skoč na značku',sel:'Vybrať',
  betaNote:'Beta verzia: aplikácia sa stále testuje a vyvíja. Ďakujeme za spätnú väzbu.',
- helpMark:'Značka pri {0}',shareApp:'Zdieľať appku',gInfo:'Info a pomoc',aboutTxt:'highlights28 je pomocník na zostrih zápasu. Pri pozeraní videa dávaš značky a appka z nich vystrihne krátke klipy. Všetko beží v tvojom zariadení, nič sa nenahráva.',manualH:'Návod',faqH:'Časté otázky',contactL:'Kontakt a podpora',manualSteps:[['Otvor video','Ťukni na ikonu priečinka alebo na Otvoriť video a vyber zápas (mp4) z telefónu. Každé video je projekt, ukladá sa samo a pamätá si, kde si skončil.'],['Dávaj značky','Počas pozerania ťukni ZNAČKA vždy, keď sa niečo stane. Nad ovládaním sa na pár sekúnd objavia rýchle názvy (Gól, Šanca…). Omyl vrátiš tlačidlom Späť.'],['Ovládaj video','Tlačidlá −10, −5, +5, +10 posúvajú video, Predošlá a Ďalšia skáču medzi značkami. Úchyt pod videom ho zväčší. Na šírku: ťuk vľavo alebo vpravo = ±5 s, v strede play, ťahom hore alebo dole hlasitosť.'],['Uprav značky','V karte Značky ťukni na čas alebo ▶. Rozbalí sa video len s klipom značky. Tlačidlami Začiatok tu a Koniec tu nastavíš hranice, pridáš názov a zaškrtneš, čo sa má exportovať.'],['Pozri zostrih','Prehrať zostrih v karte Značky prehrá všetky zaškrtnuté klipy za sebou. Nič sa pritom neukladá.'],['Exportuj a zdieľaj','Karta Exportovať vystrihne klipy ako samostatné videá alebo jedno spojené. Hotové klipy nájdeš v Galérii, kde ich vieš prehrať, upraviť a zdieľať.']],faqItems:[['Nahráva sa moje video na internet?','Nie. Video aj značky ostávajú len v tomto zariadení. Internet appka používa len na aktualizácie.'],['Aké videá fungujú?','Najlepšie mp4 (H.264). Iné formáty sa na niektorých zariadeniach nemusia prehrať. Appka vtedy ukáže hlášku, že video sa nedá prehrať.'],['Kde nájdem hotové klipy?','V karte Galéria, v priečinku podľa projektu. Na Androide sú aj v telefóne v Movies/Highlights28.'],['Ako zmením dĺžku klipu?','Pre nové značky v Nastaveniach → Značky a klipy (sekundy pred a po). Pri jednej značke v karte Značky po jej rozbalení.'],['Čo je oneskorenie reakcie?','Posunie každú novú značku o zadaný počet sekúnd dozadu, ak zvyčajne reaguješ neskoro.'],['Čo robí zlúčenie prekrývajúcich sa klipov?','Ak sa dve značky blízko seba prekrývajú, vystrihne sa z nich jeden dlhší klip namiesto dvoch.'],['Čo robí tlačidlo Navrhnúť?','V Android appke nájde v zvuku hvizdy a hlasné momenty a navrhne z nich značky. Potvrdíš alebo zahodíš ich.'],['Ako prenesiem značky na iný telefón?','V Nastaveniach → Zálohy, tipy a zdieľanie ulož zálohu a na druhom zariadení ju načítaj.'],['Ako aktualizujem appku?','Android: Nastavenia → Aktualizácie → Skontrolovať aktualizáciu. Webová verzia sa aktualizuje po obnovení stránky.'],['Funguje to na iPhone?','Áno, ako webová appka na dvaosem.com/hl28/. V Safari zvoľ Zdieľať → Pridať na plochu.']],theme:'Farebný motív',thGreen:'Zelená',thBlue:'Modrá',thDark:'Tmavá',thWine:'Vínová',thClaude:'Claude',thJira:'Jira',thGithub:'GitHub',thLinear:'Linear',gLook:'Vzhľad a jazyk',gMarks:'Značky a klipy',gPlay:'Prehrávanie',gProj:'Projekty',gUpd:'Aktualizácie',gData:'Zálohy, tipy a zdieľanie',reelBtn:'Prehrať zostrih',reelDone:'Zostrih dohraný',reelReplay:'Znova',inVideo:'Vo videu',fAll:'Všetky',fSel:'Zaškrtnuté',fUnn:'Bez názvu',mnPrev:'Predošlá',mnNext:'Ďalšia',shareText:'highlights28: označ góly a šance v zápase a exportuj krátke klipy. Nič sa nenahráva.',linkCopied:'Odkaz skopírovaný',helpBtn:'Pomoc',timing:'Čas klipu',navVideo:'Video'},
+ helpMark:'Značka pri {0}',shareApp:'Zdieľať appku',gInfo:'Info a pomoc',aboutTxt:'highlights28 je pomocník na zostrih zápasu. Pri pozeraní videa dávaš značky a appka z nich vystrihne krátke klipy. Všetko beží v tvojom zariadení, nič sa nenahráva.',manualH:'Návod',faqH:'Časté otázky',contactL:'Kontakt a podpora',manualSteps:[['Otvor video','Ťukni na ikonu priečinka alebo na Otvoriť video a vyber zápas (mp4) z telefónu. Každé video je projekt, ukladá sa samo a pamätá si, kde si skončil.'],['Dávaj značky','Počas pozerania ťukni ZNAČKA vždy, keď sa niečo stane. Nad ovládaním sa na pár sekúnd objavia rýchle názvy (Gól, Šanca…). Omyl vrátiš tlačidlom Späť.'],['Ovládaj video','Tlačidlá −10, −5, +5, +10 posúvajú video, Predošlá a Ďalšia skáču medzi značkami. Úchyt pod videom ho zväčší. Na šírku: ťuk vľavo alebo vpravo = ±5 s, v strede play, ťahom hore alebo dole hlasitosť.'],['Uprav značky','V karte Značky ťukni na čas alebo ▶. Rozbalí sa video len s klipom značky. Tlačidlami Začiatok tu a Koniec tu nastavíš hranice, pridáš názov a zaškrtneš, čo sa má exportovať.'],['Pozri zostrih','Prehrať zostrih v karte Značky prehrá všetky zaškrtnuté klipy za sebou. Nič sa pritom neukladá.'],['Exportuj a zdieľaj','Karta Exportovať vystrihne klipy ako samostatné videá alebo jedno spojené. Hotové klipy nájdeš v Galérii, kde ich vieš prehrať, upraviť a zdieľať.']],faqItems:[['Nahráva sa moje video na internet?','Nie. Video aj značky ostávajú len v tomto zariadení. Internet appka používa len na aktualizácie.'],['Aké videá fungujú?','Najlepšie mp4 (H.264). Iné formáty sa na niektorých zariadeniach nemusia prehrať. Appka vtedy ukáže hlášku, že video sa nedá prehrať.'],['Kde nájdem hotové klipy?','V karte Galéria, v priečinku podľa projektu. Na Androide sú aj v telefóne v Movies/Highlights28.'],['Ako zmením dĺžku klipu?','Pre nové značky v Nastaveniach → Značky a klipy (sekundy pred a po). Pri jednej značke v karte Značky po jej rozbalení.'],['Čo je oneskorenie reakcie?','Posunie každú novú značku o zadaný počet sekúnd dozadu, ak zvyčajne reaguješ neskoro.'],['Čo robí zlúčenie prekrývajúcich sa klipov?','Ak sa dve značky blízko seba prekrývajú, vystrihne sa z nich jeden dlhší klip namiesto dvoch.'],['Čo robí tlačidlo Navrhnúť?','V Android appke nájde v zvuku hvizdy a hlasné momenty a navrhne z nich značky. Potvrdíš alebo zahodíš ich.'],['Ako prenesiem značky na iný telefón?','V Nastaveniach → Zálohy, tipy a zdieľanie ulož zálohu a na druhom zariadení ju načítaj.'],['Ako aktualizujem appku?','Android: Nastavenia → Aktualizácie → Skontrolovať aktualizáciu. Webová verzia sa aktualizuje po obnovení stránky.'],['Funguje to na iPhone?','Áno, ako webová appka na dvaosem.com/hl28/. V Safari zvoľ Zdieľať → Pridať na plochu.']],theme:'Farebný motív',thGreen:'Zelená',thBlue:'Modrá',thDark:'Tmavá',thWine:'Vínová',thClaude:'Claude',thJira:'Jira',thGithub:'GitHub',thLinear:'Linear',exactTime:'Presný čas',tdStart:'Začiatok',tdEnd:'Koniec',tdNow:'Teraz',tdSave:'Uložiť',tdHint:'Formát m:ss.s alebo h:mm:ss.s. Značka je na {0}.',tdBad:'Zlý čas',tdBefore:'Začiatok musí byť pred značkou ({0}).',tdAfter:'Koniec musí byť po značke ({0}).',saveProj:'Uložiť projekt',projSaved:'Projekt uložený',gLook:'Vzhľad a jazyk',gMarks:'Značky a klipy',gPlay:'Prehrávanie',gProj:'Projekty',gUpd:'Aktualizácie',gData:'Zálohy, tipy a zdieľanie',reelBtn:'Prehrať zostrih',reelDone:'Zostrih dohraný',reelReplay:'Znova',inVideo:'Vo videu',fAll:'Všetky',fSel:'Zaškrtnuté',fUnn:'Bez názvu',mnPrev:'Predošlá',mnNext:'Ďalšia',shareText:'highlights28: označ góly a šance v zápase a exportuj krátke klipy. Nič sa nenahráva.',linkCopied:'Odkaz skopírovaný',helpBtn:'Pomoc',timing:'Čas klipu',navVideo:'Video'},
 en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Open video',mark:'MARK',marks:'Marks',all:'All',none:'None',
  settings:'Settings',before:'Seconds before mark',after:'Seconds after mark',stepSmall:'Small skip (s)',stepBig:'Big skip (s)',
  prefix:'Default clip name',merge:'Merge overlapping clips',volKeys:'Volume: up = mark, down = −big skip',autoUpd:'Auto-update (Wi-Fi)',lang:'Language',updChecking:'Checking…',updCurrent:'You are up to date (build {0})',setStart:'Start here',setEnd:'End here',editClip:'Edit',zoom:'Zoom',trimStart:'Start',trimEnd:'End',modeFast:'Fast (lossless)',modePrecise:'Precise (re-encode)',newName:'New name',cancel:'Cancel',saveEdit:'Save as new',editBusy:'Processing…',editDone:'Edited clip saved',editErr:'Edit failed ({0})',renameFail:'Rename failed',volume:'Volume {0}%',allFolders:'Folders',gallery:'Gallery',noClips:'No exported clips yet.',noProj:'No project',shareAll:'Share all',delClip:'Delete',delSure:'Really delete?',showClips:'Show clips',backup:'Save backup',restore:'Restore backup',backupSaved:'Backup saved',backupFail:'Backup failed',backupBad:'Invalid backup file',restored:'Backup restored',delay:'Reaction delay (s)',prevM:'Previous mark',nextM:'Next mark',tips:'Show tips',onbNext:'Next',onbSkip:'Skip',onbDone:'Done',clipsN:'{0} clips',clipsN1:'{0} clip',clipsN2:'{0} clips',onb:[['Open a video','Tap the folder icon and pick a match from your phone. Nothing is uploaded. Every video is a project and saves itself.'],['Add marks','While watching tap MARK. Pick a name (Goal, Chance…) right away or undo the mark. Set a reaction delay in settings.'],['Landscape','Rotate the phone: tap left/right = ±5 s, centre = play/pause, thin bar at the bottom. Tap a mark on the slider to jump to it.'],['Audio suggestions','The Suggest button finds whistles and loud moments. Confirm with ✓ or dismiss.'],['Export and gallery','Export opens a window with clip names. Finished clips are in the gallery, in a folder per project, ready to share.']],manageMarks:'Manage marks ({0})',clearMarks:'Delete all',clearSugg:'Clear suggestions',noMarks:'No marks yet.',marksCleared:'Marks deleted',suggest:'Suggest',suggN:'Suggestions ({0})',acceptAll:'Accept all',dismissAll:'Dismiss',kindWhistle:'whistle',kindNoise:'noise',analyzing:'Analyzing {0}%',noSugg:'Nothing stood out.',suggFound:'Suggestions found: {0}',analyzeErr:'Analysis failed ({0})',quickNames:'Quick mark names',resetQ:'Defaults',addQ:'+ Add',token:'GitHub token',tokenHint:'Only needed if the repository is private (token with Contents: read). Stored on this phone only.',resumed:'Resuming at {0}',share:'Share',recent:'Recent projects',
@@ -1031,7 +1065,7 @@ en:{noVideo:'Open a video from your device (mp4). Nothing is uploaded.',open:'Op
  build:'build {0}',reopenFail:'The last opened video is no longer available.',clip:'clip',
  q:['Goal','Chance','Save','Foul'],preview:'Play clip',del:'Delete',jump:'Jump to mark',sel:'Select',
  betaNote:'Beta version: the app is still being tested and developed. Feedback is welcome.',
- helpMark:'Mark at {0}',shareApp:'Share app',gInfo:'Info & help',aboutTxt:'highlights28 helps you cut match highlights. You add marks while watching a video and the app cuts short clips from them. Everything runs on your device and nothing is uploaded.',manualH:'Guide',faqH:'FAQ',contactL:'Contact & support',manualSteps:[['Open a video','Tap the folder icon or Open video and pick a match (mp4) from your phone. Every video is a project, saves itself and remembers where you stopped.'],['Add marks','While watching tap MARK whenever something happens. Quick names (Goal, Chance…) appear above the controls for a few seconds. Undo a mistake with Undo.'],['Control the video','The −10, −5, +5, +10 buttons skip, Previous and Next jump between marks. The handle under the video makes it bigger. In landscape: tap left or right = ±5 s, centre = play, drag up or down for volume.'],['Edit marks','In the Marks tab tap the time or ▶. A player with just that clip opens. Use Start here and End here to set the limits, add a name and tick what should be exported.'],['Watch the highlights','Play highlights in the Marks tab plays all ticked clips back to back. Nothing is saved.'],['Export and share','The Export tab cuts clips as separate videos or one joined video. Finished clips are in the Gallery, where you can play, edit and share them.']],faqItems:[['Is my video uploaded to the internet?','No. The video and marks stay on this device only. The app uses the internet only for updates.'],['Which videos work?','Best is mp4 (H.264). Other formats may not play on some devices. The app then shows a message that the video cannot be played.'],['Where are my finished clips?','In the Gallery tab, in a folder per project. On Android they are also in Movies/Highlights28.'],['How do I change the clip length?','For new marks in Settings → Marks & clips (seconds before and after). For one mark in the Marks tab after opening it.'],['What is reaction delay?','It moves every new mark back by the given number of seconds, if you usually react late.'],['What does merging overlapping clips do?','If two marks close together overlap, one longer clip is cut instead of two.'],['What does the Suggest button do?','In the Android app it finds whistles and loud moments in the audio and suggests marks. You accept or dismiss them.'],['How do I move marks to another phone?','In Settings → Backup, tips & sharing save a backup and load it on the other device.'],['How do I update the app?','Android: Settings → Updates → Check for update. The web version updates when you reload the page.'],['Does it work on iPhone?','Yes, as a web app at dvaosem.com/hl28/. In Safari choose Share → Add to Home Screen.']],theme:'Colour theme',thGreen:'Green',thBlue:'Blue',thDark:'Dark',thWine:'Wine',thClaude:'Claude',thJira:'Jira',thGithub:'GitHub',thLinear:'Linear',gLook:'Appearance & language',gMarks:'Marks & clips',gPlay:'Playback',gProj:'Projects',gUpd:'Updates',gData:'Backup, tips & sharing',reelBtn:'Play highlights',reelDone:'Highlights finished',reelReplay:'Replay',inVideo:'In video',fAll:'All',fSel:'Ticked',fUnn:'Unnamed',mnPrev:'Previous',mnNext:'Next',shareText:'highlights28: mark goals and chances in a match and export short clips. Nothing is uploaded.',linkCopied:'Link copied',helpBtn:'Help',timing:'Clip timing',navVideo:'Video'}
+ helpMark:'Mark at {0}',shareApp:'Share app',gInfo:'Info & help',aboutTxt:'highlights28 helps you cut match highlights. You add marks while watching a video and the app cuts short clips from them. Everything runs on your device and nothing is uploaded.',manualH:'Guide',faqH:'FAQ',contactL:'Contact & support',manualSteps:[['Open a video','Tap the folder icon or Open video and pick a match (mp4) from your phone. Every video is a project, saves itself and remembers where you stopped.'],['Add marks','While watching tap MARK whenever something happens. Quick names (Goal, Chance…) appear above the controls for a few seconds. Undo a mistake with Undo.'],['Control the video','The −10, −5, +5, +10 buttons skip, Previous and Next jump between marks. The handle under the video makes it bigger. In landscape: tap left or right = ±5 s, centre = play, drag up or down for volume.'],['Edit marks','In the Marks tab tap the time or ▶. A player with just that clip opens. Use Start here and End here to set the limits, add a name and tick what should be exported.'],['Watch the highlights','Play highlights in the Marks tab plays all ticked clips back to back. Nothing is saved.'],['Export and share','The Export tab cuts clips as separate videos or one joined video. Finished clips are in the Gallery, where you can play, edit and share them.']],faqItems:[['Is my video uploaded to the internet?','No. The video and marks stay on this device only. The app uses the internet only for updates.'],['Which videos work?','Best is mp4 (H.264). Other formats may not play on some devices. The app then shows a message that the video cannot be played.'],['Where are my finished clips?','In the Gallery tab, in a folder per project. On Android they are also in Movies/Highlights28.'],['How do I change the clip length?','For new marks in Settings → Marks & clips (seconds before and after). For one mark in the Marks tab after opening it.'],['What is reaction delay?','It moves every new mark back by the given number of seconds, if you usually react late.'],['What does merging overlapping clips do?','If two marks close together overlap, one longer clip is cut instead of two.'],['What does the Suggest button do?','In the Android app it finds whistles and loud moments in the audio and suggests marks. You accept or dismiss them.'],['How do I move marks to another phone?','In Settings → Backup, tips & sharing save a backup and load it on the other device.'],['How do I update the app?','Android: Settings → Updates → Check for update. The web version updates when you reload the page.'],['Does it work on iPhone?','Yes, as a web app at dvaosem.com/hl28/. In Safari choose Share → Add to Home Screen.']],theme:'Colour theme',thGreen:'Green',thBlue:'Blue',thDark:'Dark',thWine:'Wine',thClaude:'Claude',thJira:'Jira',thGithub:'GitHub',thLinear:'Linear',exactTime:'Exact time',tdStart:'Start',tdEnd:'End',tdNow:'Now',tdSave:'Save',tdHint:'Format m:ss.s or h:mm:ss.s. The mark is at {0}.',tdBad:'Invalid time',tdBefore:'Start must be before the mark ({0}).',tdAfter:'End must be after the mark ({0}).',saveProj:'Save project',projSaved:'Project saved',gLook:'Appearance & language',gMarks:'Marks & clips',gPlay:'Playback',gProj:'Projects',gUpd:'Updates',gData:'Backup, tips & sharing',reelBtn:'Play highlights',reelDone:'Highlights finished',reelReplay:'Replay',inVideo:'In video',fAll:'All',fSel:'Ticked',fUnn:'Unnamed',mnPrev:'Previous',mnNext:'Next',shareText:'highlights28: mark goals and chances in a match and export short clips. Nothing is uploaded.',linkCopied:'Link copied',helpBtn:'Help',timing:'Clip timing',navVideo:'Video'}
 };
 const DEF={quick:null,delay:0,before:15,after:15,small:5,big:10,merge:false,prefix:'match',mode:'separate'};
 
@@ -1354,7 +1388,7 @@ let quickTimer=null;
 function addMark(){
   if(!S.video||!isFinite(v.duration)||!v.duration)return toast(t('noVideoToast'),'warn');
   const m={id:S.nextId++,t:+Math.max(0,v.currentTime-(S.set.delay||0)).toFixed(2),name:'',before:S.set.before,after:S.set.after,sel:true};
-  S.marks.push(m);S.marks.sort((a,b)=>a.t-b.t);MF='all';
+  S.marks.push(m);S.marks.sort((a,b)=>a.t-b.t);MF='all';{thLoad();const d0=snapFrom(v);if(d0){TH.map[m.id]=d0;thSave()}}
   saveMarks();S.lastMark=m.id;renderMarks(true);renderTicks();showQuick();
   if(AB&&AB.vibrate)AB.vibrate(35);else if(navigator.vibrate)navigator.vibrate(30);
   flashMsg(t('marked',fmt(m.t)));burst();
@@ -1633,7 +1667,7 @@ $('#bBackup').onclick=()=>{
   const d=new Date().toISOString().slice(0,10);
   AB.saveFile('highlights28-zaloha-'+d+'.json',backupJson());
 };
-window.onBackupSaved=ok=>toast(ok?t('backupSaved'):t('backupFail'),ok?'ok':'err');
+window.onBackupSaved=ok=>{const pj=window.__saveKind==='proj';window.__saveKind=null;toast(ok?t(pj?'projSaved':'backupSaved'):t('backupFail'),ok?'ok':'err')};
 $('#bRestore').onclick=()=>{if(!AB)return toast(t('onlyApp'),'warn');AB.pickBackup()};
 window.onBackupLoaded=txt=>{
   try{
@@ -1681,6 +1715,63 @@ function mkNum(val,onchg,label){
   i.value=val;i.setAttribute('aria-label',label);
   i.oninput=()=>{onchg(num(i.value,0,0,300))};return i;
 }
+/* ---- miniatúry záberov ---- */
+var TH={uri:null,map:{}},thQ=false;
+function thLoad(){const u=S.video&&S.video.uri;if(TH.uri===u)return;TH.uri=u;TH.map=u?ls.get('h28:th:'+u,{}):{}}
+function thSave(){clearTimeout(TH._t);TH._t=setTimeout(()=>{if(TH.uri&&S.video&&!S.video.blob)ls.set('h28:th:'+TH.uri,TH.map)},700)}
+function snapFrom(el){try{const w=el.videoWidth,h=el.videoHeight;if(!w||!h)return null;const c=document.createElement('canvas');c.width=160;c.height=Math.round(160*h/w);c.getContext('2d').drawImage(el,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.6)}catch(e){return null}}
+function updThumb(id){const e=document.querySelector('#list .mth[data-id="'+id+'"]');if(e&&TH.map[id])e.style.backgroundImage='url('+TH.map[id]+')'}
+function thGen(){
+  if(thQ||!S.video||!v.src)return;thLoad();
+  const todo=S.marks.filter(m=>!TH.map[m.id]);if(!todo.length)return;
+  thQ=true;const tv=document.createElement('video');tv.muted=true;tv.preload='auto';tv.playsInline=true;tv.src=v.src;
+  let i=0;const done=()=>{thQ=false;try{tv.removeAttribute('src');tv.load()}catch(_){}};
+  const next=()=>{if(i>=todo.length)return done();tv.currentTime=Math.max(0,todo[i++].t)};
+  tv.addEventListener('seeked',()=>{const m=todo[i-1];if(!m)return;const d=snapFrom(tv);if(d){TH.map[m.id]=d;thSave();updThumb(m.id)}next()});
+  tv.addEventListener('error',done);tv.addEventListener('loadedmetadata',next,{once:true});
+}
+/* ---- presný čas začiatku a konca ---- */
+function parseT(s){s=String(s||'').trim().replace(',','.');if(!s)return NaN;const p=s.split(':');if(p.length>3)return NaN;let x=0;for(const q of p){const n=parseFloat(q);if(!isFinite(n)||n<0)return NaN;x=x*60+n}return x}
+function openTimeDlg(m){
+  const old=document.getElementById('tdlg');if(old)old.remove();
+  const r=clipRange(m),o=document.createElement('div');o.id='tdlg';o.className='tdlg';
+  o.innerHTML='<div class="tdc" role="dialog"><h3></h3><label></label><div class="tdr"><input id="tdS" inputmode="text" autocomplete="off" autocapitalize="off"><button class="chip" data-n="s"></button></div><label></label><div class="tdr"><input id="tdE" inputmode="text" autocomplete="off" autocapitalize="off"><button class="chip" data-n="e"></button></div><div class="tdh"></div><div class="tdb"><button class="ghost" data-a="x"></button><button class="btn-main" data-a="ok"></button></div></div>';
+  const q=x=>o.querySelector(x),ls2=o.querySelectorAll('label');
+  q('h3').textContent=t('exactTime');ls2[0].textContent=t('tdStart');ls2[1].textContent=t('tdEnd');
+  q('.tdh').textContent=t('tdHint',fmt1(m.t));
+  q('[data-n=s]').textContent=t('tdNow');q('[data-n=e]').textContent=t('tdNow');
+  q('[data-a=x]').textContent=t('cancel');q('[data-a=ok]').textContent=t('tdSave');
+  const iS=q('#tdS'),iE=q('#tdE');iS.value=fmt1(r.s);iE.value=fmt1(r.e);
+  const cur=()=>(MV&&PV.id===m.id)?MV.currentTime:v.currentTime;
+  q('[data-n=s]').onclick=()=>{iS.value=fmt1(cur())};q('[data-n=e]').onclick=()=>{iE.value=fmt1(cur())};
+  const close=()=>{o.remove()};
+  q('[data-a=x]').onclick=close;o.addEventListener('pointerdown',e=>{if(e.target===o)close()});
+  q('[data-a=ok]').onclick=()=>{
+    const a=parseT(iS.value),b=parseT(iE.value);
+    if(!isFinite(a)||!isFinite(b))return toast(t('tdBad'),'warn');
+    if(a>m.t+0.05)return toast(t('tdBefore',fmt1(m.t)),'warn');
+    if(b<m.t-0.05)return toast(t('tdAfter',fmt1(m.t)),'warn');
+    m.before=clamp(Math.round((m.t-a)*10)/10,0,300);m.after=clamp(Math.round((b-m.t)*10)/10,0,300);
+    PV.free=false;saveMarks();close();renderMarks();
+  };
+  document.body.appendChild(o);setTimeout(()=>{iS.focus();iS.select()},50);
+}
+/* ---- uložiť projekt do súboru (rovnaký formát ako záloha, dá sa obnoviť cez Restore) ---- */
+function projectJson(){
+  const u=S.video&&S.video.uri,o={v:1,ts:Date.now(),data:{}};if(!u)return null;
+  ['h28:marks:','h28:sugg:','h28:th:'].forEach(p=>{const val=localStorage.getItem(p+u);if(val!=null)o.data[p+u]=val});
+  const pr=ls.get('h28:projects',[]).filter(x=>x.uri===u);if(pr.length)o.data['h28:projects']=JSON.stringify(pr);
+  return JSON.stringify(o);
+}
+function saveProject(){
+  const j=projectJson();if(!j)return toast(t('noVideoToast'),'warn');
+  saveMarks();thSave();
+  const nm=((S.video&&S.video.name)||'project').replace(/\.[^.]+$/,'').replace(/[^\p{L}\p{N} ._-]/gu,'').trim().slice(0,40)||'project';
+  const fn='highlights28-'+nm+'-'+new Date().toISOString().slice(0,10)+'.json';
+  window.__saveKind='proj';
+  if(AB&&AB.saveFile){AB.saveFile(fn,j);return}
+  try{const b=new Blob([j],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast(t('projSaved'),'ok')}catch(e){toast(t('backupFail'),'err')}
+}
 function renderMarks(scrollNew){
   renderTags();renderMF();
   const list=$('#list');list.innerHTML='';
@@ -1703,7 +1794,10 @@ function renderMarks(scrollNew){
     tb.onclick=()=>{if(isDesk())seekTo(Math.max(0,m.t-2));else pvOpen(m)};
     const nm=document.createElement('input');nm.className='nm';nm.type='text';nm.value=m.name;nm.placeholder=t('namePh');nm.maxLength=60;
     nm.oninput=()=>{m.name=nm.value;saveMarks()};
-    r1.append(cb,tb,nm);
+    const th=document.createElement('div');th.className='mth';th.dataset.id=m.id;thLoad();if(TH.map[m.id])th.style.backgroundImage='url('+TH.map[m.id]+')';
+    th.setAttribute('aria-label',t('preview'));th.onclick=()=>{if(isDesk())playClip(m);else pvOpen(m)};cb.onclick=e=>e.stopPropagation();th.appendChild(cb);
+    const rn=document.createElement('div');rn.className='r1n';rn.appendChild(nm);
+    r1.append(th,tb);
 
     const r2=document.createElement('div');r2.className='r2';
     const lb=document.createElement('span');lb.textContent='#'+(idx+1);
@@ -1716,13 +1810,14 @@ function renderMarks(scrollNew){
     const dl=document.createElement('button');dl.className='ibtn';dl.innerHTML=ICON.trash;dl.setAttribute('aria-label',t('del'));dl.onclick=()=>delMark(m);
     r1.append(pv,dl);const r3=document.createElement('div');r3.className='r3';r3.append(nb,lb2,na,lb3);rg.setAttribute('role','button');rg.tabIndex=0;rg.title=t('timing');rg.onclick=()=>{if(isDesk())c.classList.toggle('open');else pvOpen(m)};r2.append(lb,rg);
 
-    {const kc=kindColor(m.name);if(kc)c.style.borderLeft='4px solid '+kc}c.append(r1,r2,r3);list.appendChild(c);
+    {const kc=kindColor(m.name);if(kc)c.style.borderLeft='4px solid '+kc}c.append(r1,rn,r2,r3);list.appendChild(c);
   });
   if(scrollNew){const n=list.querySelector('.new');if(n&&n.offsetParent)n.scrollIntoView({block:'nearest',behavior:'smooth'})}
   pvPlace();updMn();
-  renderExport();
+  renderExport();setTimeout(thGen,300);
 }
 function rangeTxt(m){const r=clipRange(m),f=(Number.isInteger(m.before)&&Number.isInteger(m.after))?fmt:fmt1;return f(r.s)+'–'+f(r.e)}
+$('#bSaveProj').onclick=saveProject;
 $('#bAll').onclick=()=>{S.marks.forEach(m=>m.sel=true);saveMarks();renderMarks();renderTicks()};
 $('#bNone').onclick=()=>{S.marks.forEach(m=>m.sel=false);saveMarks();renderMarks();renderTicks()};
 const SHARE_URL='https://dvaosem.com/hl28/';
@@ -1768,15 +1863,29 @@ function isDesk(){return matchMedia('(min-width:1000px) and (min-height:521px)')
 function pvRange(){const m=S.marks.find(x=>x.id===PV.id);return m?clipRange(m):null}
 function pvEnsure(){if(pvBox)return;
   pvBox=document.createElement('div');pvBox.className='pvbox';
-  pvBox.innerHTML='<video playsinline></video><div class="pvsl"><input type="range" data-pv="sl" min="0" max="1" step="0.05" aria-label="Seek"><button class="chip" data-pv="z"></button></div><div class="pvlb"><span data-pv="la"></span><b data-pv="cur"></b><span data-pv="lb"></span></div><div class="pvfine"><button class="chip" data-pv="f-1">\u22121 s</button><button class="chip" data-pv="f-.1">\u22120.1</button><button class="chip" data-pv="f.1">+0.1</button><button class="chip" data-pv="f1">+1 s</button></div><div class="pvbar"><button class="ibtn" data-pv="play" aria-label="Play"></button><button class="chip" data-pv="s"></button><button class="chip" data-pv="e"></button><button class="chip on" data-pv="v"></button><span class="time" data-pv="t"></span></div>';
+  pvBox.innerHTML='<video playsinline></video><div class="pvsl"><div class="pvtrack" data-pv="sl" role="slider" tabindex="0" aria-label="Seek"><i class="pvthumb"></i><b class="pvbub"></b></div><button class="chip" data-pv="z"></button></div><div class="pvlb"><span data-pv="la"></span><b data-pv="cur"></b><span data-pv="lb"></span></div><div class="pvfine"><button class="chip" data-pv="f-1">\u22121 s</button><button class="chip" data-pv="f-.1">\u22120.1</button><button class="chip" data-pv="f.1">+0.1</button><button class="chip" data-pv="f1">+1 s</button></div><div class="pvbar"><button class="ibtn" data-pv="play" aria-label="Play"></button><button class="chip" data-pv="s"></button><button class="chip" data-pv="e"></button><button class="chip on" data-pv="v"></button><span class="time" data-pv="t"></span></div>';
   MV=pvBox.querySelector('video');const q=k=>pvBox.querySelector('[data-pv="'+k+'"]');
   const cur=()=>S.marks.find(x=>x.id===PV.id);
   q('play').onclick=()=>{if(MV.paused){PV.want=true;MV.play().catch(()=>{})}else{PV.want=false;MV.pause()}};
   q('s').onclick=()=>{const m=cur();if(m){m.before=clamp(Math.round((m.t-MV.currentTime)*10)/10,0,300);PV.free=false;saveMarks();renderMarks()}};
   q('e').onclick=()=>{const m=cur();if(m){m.after=clamp(Math.round((MV.currentTime-m.t)*10)/10,0,300);PV.free=false;saveMarks();renderMarks()}};
   const sl=q('sl');
-  sl.addEventListener('input',()=>{PV.drag=true;PV.free=true;MV.currentTime=+sl.value;pvSync()});
-  sl.addEventListener('change',()=>{PV.drag=false;pvSync()});
+  {let ds=null;const FINE=12,dur=()=>MV.duration||1e9,win=()=>PV.win||[0,1];
+   const tAt=x=>{const rc=sl.getBoundingClientRect(),w=win();return clamp(w[0]+(x-rc.left)/rc.width*(w[1]-w[0]),0,dur())};
+   const seek=tm=>{PV.free=true;MV.currentTime=tm;pvSync()};
+   const arm=()=>{clearTimeout(ds.timer);ds.timer=setTimeout(()=>{if(!ds)return;ds.fine=true;ds.xf=ds.x;ds.tf=MV.currentTime;sl.classList.add('fine');try{if(AB&&AB.vibrate)AB.vibrate(20);else if(navigator.vibrate)navigator.vibrate(20)}catch(_){}pvSync()},380)};
+   sl.addEventListener('pointerdown',e=>{e.preventDefault();try{sl.setPointerCapture(e.pointerId)}catch(_){}
+     ds={x:e.clientX,fine:false};PV.drag=true;sl.classList.add('drag');
+     const tr=sl.querySelector('.pvthumb').getBoundingClientRect();
+     if(Math.abs(e.clientX-(tr.left+tr.width/2))>26)seek(tAt(e.clientX));else pvSync();
+     arm()});
+   sl.addEventListener('pointermove',e=>{if(!ds)return;const dx=e.clientX-ds.x;ds.x=e.clientX;
+     if(ds.fine){const w=win();seek(clamp(ds.tf+(e.clientX-ds.xf)/sl.getBoundingClientRect().width*(w[1]-w[0])/FINE,0,dur()));return}
+     if(Math.abs(dx)>1.5){seek(tAt(e.clientX));arm()}});
+   const end=()=>{if(!ds)return;clearTimeout(ds.timer);ds=null;PV.drag=false;sl.classList.remove('drag','fine');pvSync()};
+   sl.addEventListener('pointerup',end);sl.addEventListener('pointercancel',end);
+   sl.addEventListener('keydown',e=>{const d={ArrowLeft:-.1,ArrowRight:.1,ArrowDown:-1,ArrowUp:1}[e.key];if(d){e.preventDefault();seek(clamp(MV.currentTime+d,0,dur()))}});
+   q('la').onclick=q('lb').onclick=()=>{const m=cur();if(m)openTimeDlg(m)};}
   q('z').onclick=()=>{PV.fine=!PV.fine;ls.set('h28:pvfine',PV.fine?1:0);PV.fc=MV.currentTime;pvBox.classList.toggle('fine',PV.fine);q('z').classList.toggle('on',PV.fine);pvSync()};
   [['f-1',-1],['f-.1',-.1],['f.1',.1],['f1',1]].forEach(([k,d])=>{q(k).onclick=()=>{PV.want=false;MV.pause();PV.free=true;
     MV.currentTime=clamp(MV.currentTime+d,0,MV.duration||1e9);pvSync()}});
@@ -1797,7 +1906,7 @@ function pvSync(){if(!pvBox||PV.id==null||!MV)return;const r=pvRange();if(!r)ret
     a=Math.max(0,PV.fc-5);b=a+10;if(b>d){b=d;a=Math.max(0,b-10)}}
   else{a=Math.max(0,r.s-10);b=Math.min(d,r.e+10)}
   if(b<=a)b=a+1;
-  const sl=q('sl');sl.min=a;sl.max=b;if(!PV.drag)sl.value=clamp(c,a,b);
+  const sl=q('sl');PV.win=[a,b];sl.style.setProperty('--p',clamp((c-a)/(b-a)*100,0,100)+'%');sl.querySelector('.pvbub').textContent=fmt1(c);
   sl.style.setProperty('--a',clamp((r.s-a)/(b-a)*100,0,100)+'%');sl.style.setProperty('--b',clamp((r.e-a)/(b-a)*100,0,100)+'%');
   q('la').textContent=fmt1(r.s);q('lb').textContent=fmt1(r.e);q('cur').textContent=fmt1(c);
   q('t').textContent=fmt1(Math.max(0,c-r.s))+' / '+fmt1(r.e-r.s)}
