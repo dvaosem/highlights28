@@ -219,7 +219,8 @@ class MainActivity : Activity() {
                 if (si >= 0) size = c.getLong(si)
             }
         }
-        return JSONObject().put("uri", uri.toString()).put("name", name).put("size", size).toString()
+        val mime = try { contentResolver.getType(uri) ?: "" } catch (_: Exception) { "" }
+        return JSONObject().put("uri", uri.toString()).put("name", name).put("size", size).put("mime", mime).toString()
     }
 
     private fun installApk(f: File) {
@@ -255,6 +256,23 @@ class MainActivity : Activity() {
                     pendingPick = true
                     requestPermissions(arrayOf(perm), REQ_MEDIA)
                 } else launchPicker()
+            }
+        }
+
+        /** Výber hudobného súboru (mp3, m4a) cez systémový výber súborov. */
+        @JavascriptInterface
+        fun pickAudio() {
+            runOnUiThread {
+                @Suppress("DEPRECATION")
+                try {
+                    val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "audio/*"
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+                    }
+                    startActivityForResult(i, REQ_PICK)
+                } catch (_: Exception) {
+                }
             }
         }
 

@@ -76,18 +76,25 @@ async function probe(ff){
   const m=txt.match(/Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/);
   return{hevc:/Video:\s*(hevc|h265)/i.test(txt),dur:m?(+m[1]*3600+ +m[2]*60+ +m[3]):0,hasAudio:/Audio:/.test(txt)};
 }
-function cutArgs(s,e,pi,out){
+function audioExt(f){
+  const m=/\.(mp3|m4a|aac|wav|ogg|opus|flac)$/i.exec(f.name||'');
+  if(m)return m[1].toLowerCase();
+  return /^audio\//.test(f.type||'')?'mp3':null;
+}
+function cutArgs(s,e,pi,out,aud){
+  if(aud)return['-ss',String(Math.max(0,s)),'-i','/in/src.mp4','-t',String(Math.max(.5,e-s)),'-vn','-c:a','copy',out];
   const a=['-ss',String(Math.max(0,s)),'-i','/in/src.mp4','-t',String(Math.max(.5,e-s)),'-map','0:v:0?'];
   if(pi.hasAudio)a.push('-map','0:a:0');
   a.push('-c','copy','-avoid_negative_ts','make_zero','-movflags','+faststart');
   if(pi.hevc)a.push('-tag:v','hvc1');
   a.push(out);return a;
 }
-async function saveClip(name,folder,u8,dur){
+async function saveClip(name,folder,u8,dur,ext){
+  ext=ext||'mp4';const mt=ext==='mp4'?'video/mp4':(ext==='mp3'?'audio/mpeg':(ext==='m4a'?'audio/mp4':'audio/'+ext));
   let base=safe(name)||'klip',n=base,k=1;
-  while(clips.some(c=>c.folder===folder&&c.name.toLowerCase()===(n+'.mp4').toLowerCase()))n=base+' ('+(++k)+')';
-  const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n+'.mp4',folder,size:u8.length,dur:Math.round(dur*1000),ts:Date.now(),
-    blob:new Blob([u8],{type:'video/mp4'})};
+  while(clips.some(c=>c.folder===folder&&c.name.toLowerCase()===(n+'.'+ext).toLowerCase()))n=base+' ('+(++k)+')';
+  const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n+'.'+ext,folder,size:u8.length,dur:Math.round(dur*1000),ts:Date.now(),
+    blob:new Blob([u8],{type:mt})};
   await dbPut(rec);clips.unshift(wrap(rec));
   return rec;
 }
@@ -95,6 +102,7 @@ async function saveClip(name,folder,u8,dur){
 /* ---------- export ---------- */
 async function runExport(o){
   const file=files[o.src];
+  const aext=audioExt(file),X=aext||'mp4';
   const folderSub=safe(o.project||'');
   const n=o.mode==='single'?1:o.clips.length;
   let ok=0,failed=0,lastErr='';
@@ -112,33 +120,33 @@ async function runExport(o){
           for(let i=0;i<o.clips.length;i++){
             const c=o.clips[i];emit(1,o.name,i/total*95);
             progSink=p=>emit(1,o.name,(i+p)/total*95);
-            const rc=await ff.exec(cutArgs(c.startMs/1000,c.endMs/1000,pi,'/c'+i+'.mp4'));
+            const rc=await ff.exec(cutArgs(c.startMs/1000,c.endMs/1000,pi,'/c'+i+'.'+X,!!aext));
             progSink=null;if(rc!==0)throw new Error('ffmpeg '+rc);
-            names.push('/c'+i+'.mp4');
+            names.push('/c'+i+'.'+X);
           }
           await ff.writeFile('/list.txt',names.map(x=>"file '"+x+"'").join('\n'));
-          const rc=await ff.exec(['-f','concat','-safe','0','-i','/list.txt','-c','copy','-movflags','+faststart','/o.mp4']);
+          const rc=await ff.exec(['-f','concat','-safe','0','-i','/list.txt','-c','copy'].concat(aext?[]:['-movflags','+faststart'],['/o.'+X]));
           if(rc!==0)throw new Error('concat '+rc);
-          const u8=await ff.readFile('/o.mp4');
+          const u8=await ff.readFile('/o.'+X);
           const dur=o.clips.reduce((a,c)=>a+(c.endMs-c.startMs)/1000,0);
-          await saveClip(o.name||'highlights',folderSub,u8,dur);ok=1;
-          for(const x of names.concat(['/o.mp4','/list.txt']))try{await ff.deleteFile(x)}catch(e){}
+          await saveClip(o.name||'highlights',folderSub,u8,dur,aext);ok=1;
+          for(const x of names.concat(['/o.'+X,'/list.txt']))try{await ff.deleteFile(x)}catch(e){}
         }else{
           for(let i=0;i<o.clips.length;i++){
             const c=o.clips[i];emit(i+1,c.name,i/n*100);
             progSink=p=>emit(i+1,c.name,(i+p)/n*100);
             try{
-              const rc=await ff.exec(cutArgs(c.startMs/1000,c.endMs/1000,pi,'/o.mp4'));
+              const rc=await ff.exec(cutArgs(c.startMs/1000,c.endMs/1000,pi,'/o.'+X,!!aext));
               if(rc!==0)throw new Error('ffmpeg '+rc);
-              const u8=await ff.readFile('/o.mp4');
-              await saveClip(c.name,folderSub,u8,(c.endMs-c.startMs)/1000);ok++;
+              const u8=await ff.readFile('/o.'+X);
+              await saveClip(c.name,folderSub,u8,(c.endMs-c.startMs)/1000,aext);ok++;
             }catch(e){failed++;lastErr=e.message||String(e)}
-            progSink=null;try{await ff.deleteFile('/o.mp4')}catch(e){}
+            progSink=null;try{await ff.deleteFile('/o.'+X)}catch(e){}
           }
         }
       });
     });
-    const st={state:'done',ok,failed,folder:'Movies/Highlights28'+(folderSub?'/'+folderSub:'')};
+    const st={state:'done',ok,failed,folder:(aext?'Music/Highlights28':'Movies/Highlights28')+(folderSub?'/'+folderSub:'')};
     lastExp=J(st);js('onExportProgress',st);
   }catch(e){
     const st={state:'error',error:e.message||String(e)};lastExp=J(st);js('onExportProgress',st);
@@ -254,13 +262,14 @@ function videoInfo(f){
   const uri='file:'+f.name+':'+f.size;files[uri]=f;
   if(curVideoUrl)try{URL.revokeObjectURL(curVideoUrl)}catch(e){}
   curVideoUrl=URL.createObjectURL(f);
-  return{uri,name:f.name,src:curVideoUrl};
+  return{uri,name:f.name,src:curVideoUrl,mime:f.type||(audioExt(f)?'audio/'+audioExt(f):'video/mp4')};
 }
 
 /* ---------- most ---------- */
 window.AndroidBridge={
   web:true,
   pickVideo(){pick('video/*,.mp4,.mov,.m4v',f=>js('onVideoPicked',videoInfo(f)))},
+  pickAudio(){pick('audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac',f=>js('onVideoPicked',videoInfo(f)))},
   reopen(uri){const f=files[uri];return f?J(videoInfo(f)):''},
   getAppBuild(){return 'PWA'},
   vibrate(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}},
@@ -276,7 +285,7 @@ window.AndroidBridge={
   renameClip(uri,nn){
     const c=clips.find(x=>x.uri===uri);if(!c)return false;
     const nm=safe(nn);if(!nm)return false;
-    c.name=nm+'.mp4';const{url,uri:u,...rec}=c;dbPut(rec).catch(()=>{});return true;
+    c.name=nm+(/\.[A-Za-z0-9]+$/.exec(c.name)||['.mp4'])[0];const{url,uri:u,...rec}=c;dbPut(rec).catch(()=>{});return true;
   },
   deleteClip(uri){
     const i=clips.findIndex(x=>x.uri===uri);if(i<0)return false;

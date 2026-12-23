@@ -37,6 +37,7 @@ class ExportService : Service() {
 
     @Volatile
     private var sub = ""
+    private var audioSrc = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -68,6 +69,7 @@ class ExportService : Service() {
         try {
             val root = JSONObject(json)
             val src = Uri.parse(root.getString("src"))
+            audioSrc = Clipper.isAudioOnly(this, src)
             val clips = root.getJSONArray("clips")
             val proj = root.optString("project", "")
             sub = if (proj.isNotBlank()) safeName(proj) else ""
@@ -138,7 +140,7 @@ class ExportService : Service() {
         put("ok", ok)
         put("failed", failed)
         put("error", error)
-        put("folder", "Movies/${Clipper.FOLDER}" + (if (sub.isNotEmpty()) "/$sub" else ""))
+        put("folder", (if (audioSrc) "Music/" else "Movies/") + Clipper.FOLDER + (if (sub.isNotEmpty()) "/$sub" else ""))
     }.toString()
 
     private fun emit(s: String) {

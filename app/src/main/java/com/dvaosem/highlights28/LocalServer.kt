@@ -161,7 +161,10 @@ class LocalServer(
             val len = end - start + 1
             val sb = StringBuilder()
             sb.append(if (partial) "HTTP/1.1 206 Partial Content\r\n" else "HTTP/1.1 200 OK\r\n")
-            sb.append("Content-Type: video/mp4\r\n")
+            val ct = try {
+                ctx.contentResolver.getType(Uri.parse(key))?.takeIf { it.startsWith("audio/") || it.startsWith("video/") }
+            } catch (_: Exception) { null } ?: "video/mp4"
+            sb.append("Content-Type: $ct\r\n")
             sb.append("Accept-Ranges: bytes\r\n")
             sb.append("Content-Length: $len\r\n")
             if (partial) sb.append("Content-Range: bytes $start-$end/$total\r\n")
