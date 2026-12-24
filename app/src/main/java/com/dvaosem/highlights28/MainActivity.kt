@@ -304,8 +304,15 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun startExport(json: String): String {
             return try {
-                val src = JSONObject(json).getString("src")
+                val jo = JSONObject(json)
+                val src = jo.getString("src")
                 if (!allowed.contains(src)) return "forbidden"
+                if (jo.optString("mode") == "compose") {
+                    val uris = ArrayList<String>()
+                    jo.optJSONArray("video")?.let { a -> for (i in 0 until a.length()) uris.add(a.getJSONObject(i).getString("uri")) }
+                    jo.optJSONArray("music")?.let { a -> for (i in 0 until a.length()) uris.add(a.getJSONObject(i).getString("uri")) }
+                    if (uris.any { !allowed.contains(it) }) return "forbidden"
+                }
                 if (ExportService.running) return "busy"
 
                 if (Build.VERSION.SDK_INT >= 33 &&

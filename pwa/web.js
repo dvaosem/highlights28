@@ -153,6 +153,109 @@ async function runExport(o){
   }finally{progSink=null;await wake(false)}
 }
 
+/* ---------- editor: zloženie videa + hudby + textov ---------- */
+function composeFilters(o,P){
+  /* P:{W,H,hasA:[bool],vi:[idx],mi:[idx],texts:[{h,y?}]}; vracia fázy ffmpegu */
+  const W=P.W,H=P.H,st={seg:[],cat:null,fin:null};
+  const ov=o.ov==null?1:o.ov;
+  o.video.forEach((c,i)=>{
+    const d=(c.endMs-c.startMs)/1000,vol=Math.max(0,c.vol*ov).toFixed(3);
+    const a=['-ss',String(c.startMs/1000),'-t',String(d),'-i','/in/f'+P.vi[i]];
+    if(!P.hasA[i])a.push('-f','lavfi','-t',String(d),'-i','anullsrc=r=44100:cl=stereo');
+    a.push('-map','0:v:0','-map',P.hasA[i]?'0:a:0':'1:a:0',
+      '-vf',`scale=${W}:${H}:force_original_aspect_ratio=decrease,pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2,fps=30,format=yuv420p`,
+      '-af',`aresample=44100,aformat=channel_layouts=stereo,volume=${vol}`,
+      '-c:v','libx264','-preset','ultrafast','-crf','23','-c:a','aac','-b:a','160k','-shortest','/s'+i+'.mp4');
+    st.seg.push(a);
+  });
+  st.cat=['-f','concat','-safe','0','-i','/list.txt','-c','copy','/cat.mp4'];
+  const total=o.video.reduce((a,c)=>a+(c.endMs-c.startMs),0)/1000;
+  if(!o.music.length&&!o.texts.length){st.final=null;return st}
+  const a=['-i','/cat.mp4'],fc=[];
+  o.music.forEach((m,j)=>a.push('-ss',String(m.startMs/1000),'-t',String((m.endMs-m.startMs)/1000),'-i','/in/f'+P.mi[j]));
+  const base=1+o.music.length;
+  o.texts.forEach((t,k)=>a.push('-loop','1','-t',String(total),'-i','/t'+k+'.png'));
+  const aL=['[0:a]'];
+  o.music.forEach((m,j)=>{
+    const len=(m.endMs-m.startMs)/1000,fi=(m.fiMs||0)/1000,fo=(m.foMs||0)/1000;
+    let f=`[${1+j}:a]aresample=44100,aformat=channel_layouts=stereo,volume=${Math.max(0,m.vol).toFixed(3)}`;
+    if(fi>0)f+=`,afade=t=in:st=0:d=${fi}`;
+    if(fo>0&&len>fo)f+=`,afade=t=out:st=${(len-fo).toFixed(3)}:d=${fo}`;
+    f+=`,adelay=${m.offMs}|${m.offMs}[m${j}]`;fc.push(f);aL.push(`[m${j}]`);
+  });
+  let amap=['-map','0:a','-c:a','copy'];
+  if(o.music.length){fc.push(`${aL.join('')}amix=inputs=${aL.length}:normalize=0:duration=first:dropout_transition=0[aout]`);amap=['-map','[aout]','-c:a','aac','-b:a','160k']}
+  let vmap=['-map','0:v','-c:v','copy'],cur='0:v';
+  if(o.texts.length){
+    o.texts.forEach((t,k)=>{
+      const y=t.pos==='top'?Math.round(H*.06):t.pos==='center'?`(H-h)/2`:`H-h-${Math.round(H*.06)}`;
+      const s=(t.tMs/1000).toFixed(3),e=((t.tMs+t.dMs)/1000).toFixed(3);
+      const lab=`[v${k}]`;
+      fc.push(`[${cur}][${base+k}:v]overlay=x=(W-w)/2:y=${y}:enable='between(t,${s},${e})'${lab}`);cur=lab.slice(1,-1);
+    });
+    vmap=['-map','['+cur+']','-c:v','libx264','-preset','ultrafast','-crf','23','-pix_fmt','yuv420p'];
+  }
+  if(fc.length)a.push('-filter_complex',fc.join(';'));
+  a.push(...vmap,...amap,'-t',String(total),'-movflags','+faststart','/o.mp4');
+  st.final=a;return st;
+}
+function textPng(t,W,H){
+  const fs=Math.max(12,Math.round(t.size*W/1280)),c=document.createElement('canvas'),g=c.getContext('2d');
+  g.font=`800 ${fs}px sans-serif`;const maxW=W*.84,words=String(t.text).split(/\s+/),lines=[];let cur='';
+  words.forEach(w=>{const tt=cur?cur+' '+w:w;if(g.measureText(tt).width>maxW&&cur){lines.push(cur);cur=w}else cur=tt});if(cur)lines.push(cur);
+  const lh=Math.round(fs*1.2),pad=Math.round(fs*.3);c.width=W;c.height=lines.length*lh+pad*2;
+  g.font=`800 ${fs}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=Math.max(2,fs*.14);g.strokeStyle='#000';g.fillStyle='#fff';
+  lines.forEach((l,i)=>{const y=pad+lh*i+lh/2;g.strokeText(l,W/2,y);g.fillText(l,W/2,y)});
+  return new Promise(res=>c.toBlob(b=>b.arrayBuffer().then(a=>res({u8:new Uint8Array(a),h:c.height})),'image/png'));
+}
+async function runCompose(o){
+  const folderSub=safe(o.project||'');
+  const emit=(pct)=>{const s={state:'running',i:1,n:1,name:o.name,pct:Math.round(pct)};lastExp=J(s);js('onExportProgress',s)};
+  await wake(true);let ok=0,failed=0,lastErr='';
+  try{
+    const srcs=[];const idx=u=>{let i=srcs.indexOf(u);if(i<0){srcs.push(u);i=srcs.length-1}return i};
+    const vi=o.video.map(c=>idx(c.uri)),mi=o.music.map(m=>idx(m.uri));
+    const inFiles=srcs.map((u,i)=>{const f=files[u]||(clips.find(c=>c.uri===u)||{}).blob;if(!f)throw new Error('file not selected');return new File([f],'f'+i)});
+    await queue(async()=>{
+      const ff=await getFF();
+      try{await ff.createDir('/in')}catch(e){}
+      await ff.mount('WORKERFS',{files:inFiles},'/in');
+      const made=[];
+      try{
+        const info=[];
+        for(let i=0;i<srcs.length;i++){
+          const log=[];logSink=log;try{await ff.exec(['-hide_banner','-i','/in/f'+i])}catch(e){}logSink=null;
+          const tx=log.join('\n'),m=/Video:.*?\b(\d{2,5})x(\d{2,5})\b/.exec(tx);
+          info.push({w:m?+m[1]:0,h:m?+m[2]:0,hasA:/Audio:/.test(tx)});
+        }
+        const f0=info[vi[0]];let W=f0.w||1280,H=f0.h||720;
+        if(W>1920){H=Math.round(H*1920/W);W=1920}
+        W-=W%2;H-=H%2;
+        const texts=[];
+        for(let k=0;k<o.texts.length;k++){const p=await textPng(o.texts[k],W,H);await ff.writeFile('/t'+k+'.png',p.u8);made.push('/t'+k+'.png')}
+        const st=composeFilters(o,{W,H,hasA:vi.map(i=>info[i].hasA),vi,mi});
+        const total=o.video.reduce((a,c)=>a+(c.endMs-c.startMs),0)/1000;
+        const steps=st.seg.length+1+(st.final?1:0);let done=0;
+        for(let i=0;i<st.seg.length;i++){
+          progSink=p=>emit((done+p)/steps*95);
+          const rc=await ff.exec(st.seg[i]);progSink=null;if(rc!==0)throw new Error('segment '+rc);done++;made.push('/s'+i+'.mp4');
+        }
+        await ff.writeFile('/list.txt',st.seg.map((x,i)=>"file '/s"+i+".mp4'").join('\n'));made.push('/list.txt');
+        emit(done/steps*95);
+        let rc=await ff.exec(st.cat);if(rc!==0)throw new Error('concat '+rc);done++;made.push('/cat.mp4');
+        let out='/cat.mp4';
+        if(st.final){progSink=p=>emit((done+p)/steps*95);rc=await ff.exec(st.final);progSink=null;if(rc!==0)throw new Error('mix '+rc);out='/o.mp4';made.push('/o.mp4')}
+        const u8=await ff.readFile(out);
+        await saveClip(o.name||'editor',folderSub,u8,total);ok=1;
+        for(const x of made)try{await ff.deleteFile(x)}catch(e){}
+      }finally{progSink=null;try{await ff.unmount('/in')}catch(e){}}
+    });
+  }catch(e){failed=1;lastErr=e.message||String(e)}
+  finally{await wake(false)}
+  const st=ok?{state:'done',ok,failed,folder:'Movies/Highlights28'+(folderSub?'/'+folderSub:'')}:{state:'error',error:lastErr};
+  lastExp=J(st);js('onExportProgress',st);
+}
+
 /* ---------- úprava klipu ---------- */
 async function runEdit(o){
   const src=clips.find(c=>c.uri===o.src);
@@ -276,6 +379,7 @@ window.AndroidBridge={
   exportStatus(){return lastExp},
   startExport(json){
     let o;try{o=JSON.parse(json)}catch(e){return 'bad json'}
+    if(o.mode==='compose'){if(!o.video||!o.video.length)return 'no video';runCompose(o);return 'ok'}
     if(!files[o.src])return 'file not selected';
     runExport(o);return 'ok';
   },

@@ -70,11 +70,28 @@ class ExportService : Service() {
             val root = JSONObject(json)
             val src = Uri.parse(root.getString("src"))
             audioSrc = Clipper.isAudioOnly(this, src)
-            val clips = root.getJSONArray("clips")
+            val clips = root.optJSONArray("clips") ?: org.json.JSONArray()
             val proj = root.optString("project", "")
             sub = if (proj.isNotBlank()) safeName(proj) else ""
 
-            if (root.optString("mode", "separate") == "single") {
+            if (root.optString("mode", "separate") == "compose") {
+                n = 1
+                val name = safeName(root.optString("name", "editor"))
+                var lastPct = -1
+                emit(state("running", 1, 1, name, 0, ok, failed, ""))
+                try {
+                    outputs.add(Composer.compose(this, json, name, sub) { pct ->
+                        if (pct != lastPct) {
+                            lastPct = pct
+                            emit(state("running", 1, 1, name, pct, ok, failed, ""))
+                        }
+                    }.toString())
+                    ok++
+                } catch (e: Exception) {
+                    failed++
+                    lastError = e.message ?: e.javaClass.simpleName
+                }
+            } else if (root.optString("mode", "separate") == "single") {
                 // všetky vybrané úseky do jedného videa
                 n = 1
                 val name = safeName(root.optString("name", "highlights"))
