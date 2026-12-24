@@ -877,9 +877,8 @@ html body nav#nav .ni::before,html body nav#nav .ni::after{display:none!importan
       <div class="vstat" id="vstat" hidden></div>
       <div class="empty-v" id="emptyV">
         <div data-i="noVideo"></div>
-        <div class="hint" data-i="betaNote" style="margin:6px 0 10px"></div>
-        <button class="ghost" id="btnOpenMusic" style="margin-bottom:8px"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg> <span data-i="openMusic"></span></button>
-        <button class="btn-main" id="btnOpen2"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-i="open"></span></button>
+        <div class="hint" data-i="betaNote" style="margin:2px 0 4px"></div>
+        <div style="display:flex;gap:8px;align-items:center;justify-content:center"><button class="btn-main" id="btnOpen2"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-i="open"></span></button><button class="ghost" id="btnOpenMusic" aria-label="Open music" style="width:46px;min-width:46px;padding:0;display:inline-flex;align-items:center;justify-content:center"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button></div>
       </div>
       <div class="flash" id="flash"></div>
       <div class="vol" id="volHud"></div>
@@ -1155,6 +1154,7 @@ function applyLang(){
   document.documentElement.lang=S.lang;
   $('#sLang').value=S.lang;
   document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=t(e.dataset.i)});
+  {const bm=document.getElementById('btnOpenMusic');if(bm){bm.title=t('openMusic');bm.setAttribute('aria-label',t('openMusic'))}}
   document.querySelectorAll('[data-ia]').forEach(e=>{e.setAttribute('aria-label',t(e.dataset.ia))});
   renderMarks();renderExport();renderUpdate();updateStepLabels();renderAbout();
 }
